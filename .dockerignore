@@ -1,0 +1,14 @@
+node_modules
+server/node_modules
+dist
+data
+.git
+.gitignore
+.expo
+.env
+.env.*
+!.env.example
+npm-debug.*
+*.tsbuildinfo
+.DS_Store
+.claude

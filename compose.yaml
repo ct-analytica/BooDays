@@ -1,0 +1,31 @@
+services:
+  boodays:
+    build: .
+    image: boodays:latest
+    container_name: boodays
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      # Only the reverse proxy should reach this. Put the proxy in front of it on
+      # 443 and do not expose 8080 to the internet.
+      - "8080:8080"
+    volumes:
+      # A named volume, not a bind mount: Docker creates a missing bind-mount
+      # source directory as root, which would overlay the image's /data and
+      # leave the non-root `node` user unable to open the database
+      # (SQLITE_CANTOPEN). A named volume inherits the image's ownership, so it
+      # works without assuming a particular host uid. See DEPLOY.md for backups.
+      - boodays-data:/data
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8080/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+volumes:
+  boodays-data:

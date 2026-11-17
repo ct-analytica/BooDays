@@ -1,40 +1,26 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as Notifications from 'expo-notifications';
 import { Entry } from '../types';
 import { isWeekendEST } from '../utils/dateUtils';
-import { scheduleAllNotifications } from '../utils/notifications';
-
-const WD_KEY = '@boodays_schedule_weekday';
-const WE_KEY = '@boodays_schedule_weekend';
-
-const DEFAULT_WEEKDAY: Entry[] = [
-  { id: '1',  time: '05:30', label: 'wake up' },
-  { id: '2',  time: '07:30', label: 'arrive at work' },
-  { id: '3',  time: '16:00', label: 'leave work' },
-  { id: '4',  time: '17:30', label: 'tend to the garden' },
-  { id: '5',  time: '18:30', label: 'eat dinner' },
-  { id: '6',  time: '19:00', label: 'study' },
-  { id: '7',  time: '20:00', label: 'read' },
-];
-
-const DEFAULT_WEEKEND: Entry[] = [
-  { id: 'w1', time: '07:00', label: 'wake up' },
-  { id: 'w2', time: '09:00', label: 'morning coffee' },
-  { id: 'w3', time: '10:00', label: 'creative project' },
-  { id: 'w4', time: '12:30', label: 'lunch' },
-  { id: 'w5', time: '14:00', label: 'outdoor time' },
-  { id: 'w6', time: '18:30', label: 'eat dinner' },
-  { id: 'w7', time: '20:00', label: 'read' },
-];
+import { api } from '../utils/api';
+import { readCache, writeCache } from '../utils/cache';
+import { useAuth } from './AuthContext';
+import { getPushState, subscribe, unsubscribe, PushState } from '../utils/push';
 
 interface ScheduleCtx {
   weekdayEntries: Entry[];
   weekendEntries: Entry[];
   todayEntries: Entry[];
   isWeekend: boolean;
-  notifGranted: boolean;
-  requestNotifPermission: () => Promise<void>;
+  loading: boolean;
+  /** Last write error, surfaced so a failed save isn't silent. */
+  error: string | null;
+
+  pushState: PushState;
+  pushDevices: number;
+  enablePush: () => Promise<void>;
+  disablePush: () => Promise<void>;
+  sendTestPush: () => Promise<string>;
+
   saveWeekday: (entries: Entry[]) => Promise<void>;
   saveWeekend: (entries: Entry[]) => Promise<void>;
 }
@@ -42,59 +28,150 @@ interface ScheduleCtx {
 const ScheduleContext = createContext<ScheduleCtx>({} as ScheduleCtx);
 
 export const ScheduleProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [weekdayEntries, setWeekday] = useState<Entry[]>(DEFAULT_WEEKDAY);
-  const [weekendEntries, setWeekend] = useState<Entry[]>(DEFAULT_WEEKEND);
-  const [notifGranted, setNotifGranted] = useState(false);
+  const { user } = useAuth();
+  const [weekdayEntries, setWeekday] = useState<Entry[]>([]);
+  const [weekendEntries, setWeekend] = useState<Entry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [pushState, setPushState] = useState<PushState>('default');
+  const [pushDevices, setPushDevices] = useState(0);
+
   const weekend = isWeekendEST();
   const todayEntries = weekend ? weekendEntries : weekdayEntries;
 
-  // Refs so callbacks stay stable
-  const wdRef = useRef(weekdayEntries);
   const weRef = useRef(weekendEntries);
-  const notifRef = useRef(notifGranted);
+  const wdRef = useRef(weekdayEntries);
   wdRef.current = weekdayEntries;
   weRef.current = weekendEntries;
-  notifRef.current = notifGranted;
+
+  // ─── load ──────────────────────────────────────────────────────────────────
 
   useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+
     (async () => {
-      const [wd, we] = await Promise.all([
-        AsyncStorage.getItem(WD_KEY),
-        AsyncStorage.getItem(WE_KEY),
-      ]);
-      if (wd) setWeekday(JSON.parse(wd));
-      if (we) setWeekend(JSON.parse(we));
-      const { status } = await Notifications.getPermissionsAsync();
-      setNotifGranted(status === 'granted');
+      // Paint from cache first so there's no empty flash on a slow link.
+      const cached = await readCache<{ weekday: Entry[]; weekend: Entry[] }>(user.id, 'schedule');
+      if (cached && !cancelled) {
+        setWeekday(cached.weekday);
+        setWeekend(cached.weekend);
+      }
+
+      try {
+        const fresh = await api.getSchedule();
+        if (cancelled) return;
+        setWeekday(fresh.weekday);
+        setWeekend(fresh.weekend);
+        await writeCache(user.id, 'schedule', fresh);
+        setError(null);
+      } catch {
+        if (!cancelled && !cached) setError('Could not reach the server.');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
     })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  // ─── push status ───────────────────────────────────────────────────────────
+
+  useEffect(() => {
+    if (!user) return;
+    setPushState(getPushState());
+    api
+      .pushStatus()
+      .then(({ devices }) => setPushDevices(devices))
+      .catch(() => {});
+  }, [user]);
+
+  const enablePush = useCallback(async () => {
+    const result = await subscribe();
+    setPushState(getPushState());
+    if (!result.ok) {
+      setError(
+        result.reason === 'needs-install'
+          ? 'Add BOO DAYS to your home screen first, then open it from there.'
+          : result.reason === 'server-missing-vapid'
+            ? 'Server has no VAPID keys configured.'
+            : 'Notifications were not allowed.'
+      );
+      return;
+    }
+    setError(null);
+    const { devices } = await api.pushStatus().catch(() => ({ devices: 0, configured: true }));
+    setPushDevices(devices);
   }, []);
 
-  const requestNotifPermission = useCallback(async () => {
-    const { status } = await Notifications.requestPermissionsAsync();
-    if (status === 'granted') {
-      setNotifGranted(true);
-      await scheduleAllNotifications(wdRef.current, weRef.current);
+  const disablePush = useCallback(async () => {
+    await unsubscribe();
+    setPushState(getPushState());
+    const { devices } = await api.pushStatus().catch(() => ({ devices: 0, configured: true }));
+    setPushDevices(devices);
+  }, []);
+
+  const sendTestPush = useCallback(async (): Promise<string> => {
+    try {
+      const { sent, failed } = await api.pushTest();
+      if (sent > 0) return `Sent to ${sent} device${sent === 1 ? '' : 's'}.`;
+      return failed > 0 ? 'Send failed — check the server log.' : 'No devices registered yet.';
+    } catch (err: any) {
+      if (err?.code === 'no_subscriptions') return 'This device is not registered yet.';
+      if (err?.code === 'push_not_configured') return 'Server has no VAPID keys.';
+      return 'Could not reach the server.';
     }
   }, []);
 
-  const saveWeekday = useCallback(async (entries: Entry[]) => {
-    setWeekday(entries);
-    wdRef.current = entries;
-    await AsyncStorage.setItem(WD_KEY, JSON.stringify(entries));
-    if (notifRef.current) await scheduleAllNotifications(entries, weRef.current);
-  }, []);
+  // ─── save ──────────────────────────────────────────────────────────────────
 
-  const saveWeekend = useCallback(async (entries: Entry[]) => {
-    setWeekend(entries);
-    weRef.current = entries;
-    await AsyncStorage.setItem(WE_KEY, JSON.stringify(entries));
-    if (notifRef.current) await scheduleAllNotifications(wdRef.current, entries);
-  }, []);
+  /**
+   * Optimistic: the list updates immediately, then reverts if the server rejects
+   * it. Without the revert a bad time string would appear saved but never fire.
+   */
+  const save = useCallback(
+    async (dayType: 'weekday' | 'weekend', entries: Entry[]) => {
+      if (!user) return;
+      const setLocal = dayType === 'weekday' ? setWeekday : setWeekend;
+      const previous = dayType === 'weekday' ? wdRef.current : weRef.current;
+
+      setLocal(entries);
+      try {
+        const fresh = await api.putSchedule(dayType, entries);
+        setWeekday(fresh.weekday);
+        setWeekend(fresh.weekend);
+        await writeCache(user.id, 'schedule', fresh);
+        setError(null);
+      } catch (err: any) {
+        setLocal(previous);
+        setError(err?.message ?? 'Could not save.');
+      }
+    },
+    [user]
+  );
+
+  const saveWeekday = useCallback((entries: Entry[]) => save('weekday', entries), [save]);
+  const saveWeekend = useCallback((entries: Entry[]) => save('weekend', entries), [save]);
 
   return (
     <ScheduleContext.Provider
-      value={{ weekdayEntries, weekendEntries, todayEntries, isWeekend: weekend,
-               notifGranted, requestNotifPermission, saveWeekday, saveWeekend }}
+      value={{
+        weekdayEntries,
+        weekendEntries,
+        todayEntries,
+        isWeekend: weekend,
+        loading,
+        error,
+        pushState,
+        pushDevices,
+        enablePush,
+        disablePush,
+        sendTestPush,
+        saveWeekday,
+        saveWeekend,
+      }}
     >
       {children}
     </ScheduleContext.Provider>

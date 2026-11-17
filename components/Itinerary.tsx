@@ -1,12 +1,13 @@
 import React, { useState, useMemo } from 'react';
 import {
   View, Text, TouchableOpacity, Modal, TextInput,
-  StyleSheet, KeyboardAvoidingView, Platform, Alert,
+  StyleSheet, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { useSchedule } from '../context/ScheduleContext';
 import { ColorScheme, PIXEL_FONT } from '../constants/theme';
 import { Entry } from '../types';
+import { confirmDestructive } from '../utils/confirm';
 
 const createStyles = (c: ColorScheme) =>
   StyleSheet.create({
@@ -47,8 +48,12 @@ const createStyles = (c: ColorScheme) =>
 
 export const Itinerary: React.FC = () => {
   const { colors } = useTheme();
-  const { weekdayEntries, weekendEntries, isWeekend, notifGranted, requestNotifPermission, saveWeekday, saveWeekend } = useSchedule();
+  const {
+    weekdayEntries, weekendEntries, isWeekend, saveWeekday, saveWeekend,
+    pushState, pushDevices, enablePush, sendTestPush, error,
+  } = useSchedule();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const [testResult, setTestResult] = useState<string | null>(null);
 
   // Tab: show today's schedule by default, user can switch to edit the other
   const [tab, setTab] = useState<'weekday' | 'weekend'>(isWeekend ? 'weekend' : 'weekday');
@@ -77,10 +82,9 @@ export const Itinerary: React.FC = () => {
   };
 
   const handleDelete = (id: string) =>
-    Alert.alert('Delete?', 'Remove this entry?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => save(entries.filter(e => e.id !== id)) },
-    ]);
+    confirmDestructive('Delete?', 'Remove this entry?', () =>
+      save(entries.filter(e => e.id !== id))
+    );
 
   const isToday = (t: 'weekday' | 'weekend') => t === (isWeekend ? 'weekend' : 'weekday');
 
@@ -100,13 +104,52 @@ export const Itinerary: React.FC = () => {
         ))}
       </View>
 
-      {/* Notification permission banner */}
-      {!notifGranted && (
+      {/* Reminder state. iOS only grants push to home-screen installs, so the
+          install step gets its own explicit instruction rather than a dead button. */}
+      {pushState === 'needs-install' && (
+        <View style={styles.banner}>
+          <Text style={styles.bannerText}>
+            For reminders: tap Share, then "Add to Home Screen", and open BOO DAYS from the icon.
+          </Text>
+        </View>
+      )}
+
+      {pushState === 'default' && (
         <View style={styles.banner}>
           <Text style={styles.bannerText}>Get daily reminders for your schedule?</Text>
-          <TouchableOpacity style={styles.bannerBtn} onPress={requestNotifPermission}>
+          <TouchableOpacity style={styles.bannerBtn} onPress={enablePush}>
             <Text style={styles.bannerBtnText}>ENABLE</Text>
           </TouchableOpacity>
+        </View>
+      )}
+
+      {pushState === 'denied' && (
+        <View style={styles.banner}>
+          <Text style={styles.bannerText}>
+            Notifications are blocked. Re-allow BOO DAYS in your device settings.
+          </Text>
+        </View>
+      )}
+
+      {pushState === 'granted' && (
+        <View style={styles.banner}>
+          <Text style={styles.bannerText}>
+            {testResult
+              ? testResult
+              : `Reminders on · ${pushDevices} device${pushDevices === 1 ? '' : 's'}`}
+          </Text>
+          <TouchableOpacity
+            style={styles.bannerBtn}
+            onPress={async () => setTestResult(await sendTestPush())}
+          >
+            <Text style={styles.bannerBtnText}>TEST</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {error && (
+        <View style={styles.banner}>
+          <Text style={[styles.bannerText, { color: colors.pinkLight }]}>{error}</Text>
         </View>
       )}
 

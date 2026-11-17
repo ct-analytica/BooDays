@@ -1,24 +1,15 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Habit, DailyRecord } from '../types';
 import { getTodayEST } from '../utils/dateUtils';
-
-const POOL_KEY    = '@boodays_habit_pool';
-const HISTORY_KEY = '@boodays_history_v2';
-const MAX_HISTORY = 90;
-
-const DEFAULT_POOL: Habit[] = [
-  { id: 'h1', name: 'leatherworking' },
-  { id: 'h2', name: 'woodworking' },
-  { id: 'h3', name: 'flash cards' },
-  { id: 'h4', name: 'read' },
-  { id: 'h5', name: 'research interest' },
-];
+import { api } from '../utils/api';
+import { readCache, writeCache } from '../utils/cache';
+import { useAuth } from './AuthContext';
 
 interface HabitCtx {
   pool: Habit[];
   todayRecord: DailyRecord | null;
   history: DailyRecord[];
+  error: string | null;
   addHabit: (name: string) => Promise<void>;
   removeHabit: (id: string) => Promise<void>;
   setTodaySelected: (ids: string[]) => Promise<void>;
@@ -28,69 +19,130 @@ interface HabitCtx {
 const HabitContext = createContext<HabitCtx>({} as HabitCtx);
 
 const upsertHistory = (history: DailyRecord[], record: DailyRecord): DailyRecord[] => {
-  const idx = history.findIndex(r => r.date === record.date);
-  const next = idx >= 0
-    ? history.map((r, i) => i === idx ? record : r)
-    : [record, ...history];
-  return next.slice(0, MAX_HISTORY);
+  const idx = history.findIndex((r) => r.date === record.date);
+  return idx >= 0 ? history.map((r, i) => (i === idx ? record : r)) : [record, ...history];
 };
 
 export const HabitProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [pool, setPool]       = useState<Habit[]>(DEFAULT_POOL);
+  const { user } = useAuth();
+  const [pool, setPool] = useState<Habit[]>([]);
   const [history, setHistory] = useState<DailyRecord[]>([]);
+  const [error, setError] = useState<string | null>(null);
 
   const today = getTodayEST();
-  const todayRecord = history.find(r => r.date === today) ?? null;
+  const todayRecord = history.find((r) => r.date === today) ?? null;
 
   useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+
     (async () => {
-      const [p, h] = await Promise.all([
-        AsyncStorage.getItem(POOL_KEY),
-        AsyncStorage.getItem(HISTORY_KEY),
-      ]);
-      if (p) setPool(JSON.parse(p));
-      if (h) setHistory(JSON.parse(h));
+      const cached = await readCache<{ habits: Habit[]; records: DailyRecord[] }>(
+        user.id,
+        'habits'
+      );
+      if (cached && !cancelled) {
+        setPool(cached.habits);
+        setHistory(cached.records);
+      }
+
+      try {
+        const fresh = await api.getHabits();
+        if (cancelled) return;
+        setPool(fresh.habits);
+        setHistory(fresh.records);
+        await writeCache(user.id, 'habits', { habits: fresh.habits, records: fresh.records });
+        setError(null);
+      } catch {
+        if (!cancelled && !cached) setError('Could not reach the server.');
+      }
     })();
-  }, []);
 
-  const savePool = useCallback(async (next: Habit[]) => {
-    setPool(next);
-    await AsyncStorage.setItem(POOL_KEY, JSON.stringify(next));
-  }, []);
-
-  const saveHistory = useCallback(async (next: DailyRecord[]) => {
-    setHistory(next);
-    await AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(next));
-  }, []);
-
-  const addHabit = useCallback(async (name: string) => {
-    const next = [...pool, { id: Date.now().toString(), name: name.trim() }];
-    await savePool(next);
-  }, [pool, savePool]);
-
-  const removeHabit = useCallback(async (id: string) => {
-    await savePool(pool.filter(h => h.id !== id));
-  }, [pool, savePool]);
-
-  const setTodaySelected = useCallback(async (ids: string[]) => {
-    const record: DailyRecord = {
-      date: today,
-      selectedIds: ids,
-      completedIds: todayRecord?.completedIds.filter(c => ids.includes(c)) ?? [],
+    return () => {
+      cancelled = true;
     };
-    await saveHistory(upsertHistory(history, record));
-  }, [today, todayRecord, history, saveHistory]);
+  }, [user]);
 
-  const toggleComplete = useCallback(async (id: string) => {
-    if (!todayRecord) return;
-    const completedIds = todayRecord.completedIds.includes(id)
-      ? todayRecord.completedIds.filter(c => c !== id)
-      : [...todayRecord.completedIds, id];
-    await saveHistory(upsertHistory(history, { ...todayRecord, completedIds }));
-  }, [todayRecord, history, saveHistory]);
+  const persistPool = useCallback(
+    async (next: Habit[]) => {
+      if (!user) return;
+      const previous = pool;
+      setPool(next);
+      try {
+        await api.putHabits(next);
+        await writeCache(user.id, 'habits', { habits: next, records: history });
+        setError(null);
+      } catch (err: any) {
+        setPool(previous);
+        setError(err?.message ?? 'Could not save.');
+      }
+    },
+    [user, pool, history]
+  );
+
+  const persistRecord = useCallback(
+    async (record: DailyRecord) => {
+      if (!user) return;
+      const previous = history;
+      const next = upsertHistory(history, record);
+      setHistory(next);
+      try {
+        await api.putRecord(record);
+        await writeCache(user.id, 'habits', { habits: pool, records: next });
+        setError(null);
+      } catch (err: any) {
+        setHistory(previous);
+        setError(err?.message ?? 'Could not save.');
+      }
+    },
+    [user, history, pool]
+  );
+
+  const addHabit = useCallback(
+    (name: string) => persistPool([...pool, { id: Date.now().toString(), name: name.trim() }]),
+    [pool, persistPool]
+  );
+
+  const removeHabit = useCallback(
+    (id: string) => persistPool(pool.filter((h) => h.id !== id)),
+    [pool, persistPool]
+  );
+
+  const setTodaySelected = useCallback(
+    (ids: string[]) =>
+      persistRecord({
+        date: today,
+        selectedIds: ids,
+        // Drop completions for habits that are no longer selected.
+        completedIds: todayRecord?.completedIds.filter((c) => ids.includes(c)) ?? [],
+      }),
+    [today, todayRecord, persistRecord]
+  );
+
+  const toggleComplete = useCallback(
+    (id: string) => {
+      if (!todayRecord) return Promise.resolve();
+      const completedIds = todayRecord.completedIds.includes(id)
+        ? todayRecord.completedIds.filter((c) => c !== id)
+        : [...todayRecord.completedIds, id];
+      return persistRecord({ ...todayRecord, completedIds });
+    },
+    [todayRecord, persistRecord]
+  );
 
   return (
-    <HabitContext.Provider value={{ pool, todayRecord, history, addHabit, removeHabit, setTodaySelected, toggleComplete }}>
+    <HabitContext.Provider
+      value={{
+        pool,
+        todayRecord,
+        history,
+        error,
+        addHabit,
+        removeHabit,
+        setTodaySelected,
+        toggleComplete,
+      }}
+    >
       {children}
     </HabitContext.Provider>
   );

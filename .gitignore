@@ -33,9 +33,26 @@ yarn-error.*
 # local env files
 .env*.local
 
+# server secrets: VAPID private key and signup code live here
+.env
+
+# local deploy notes containing real hostnames/addresses — keep off the remote
+DEPLOY.local.md
+*.local.md
+
+# SQLite database and WAL sidecars (bind-mounted into the container)
+data/
+
+# PWA icons, generated from generate-icon.js during the Docker build
+public/icon-*.png
+public/apple-touch-icon.png
+
 # typescript
 *.tsbuildinfo
 
 # generated native folders
 /ios
 /android
+
+# KDE folder metadata
+.directory

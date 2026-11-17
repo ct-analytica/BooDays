@@ -4,6 +4,7 @@
  */
 const sharp = require('sharp');
 const path = require('path');
+const fs = require('fs');
 
 const _ = null;
 const W = '#f0e6ff'; // white body
@@ -71,11 +72,22 @@ async function run() {
     { file: 'assets/adaptive-icon.png', size: 1024, px: 72 },
     { file: 'assets/splash-icon.png',   size: 1024, px: 60 },
     { file: 'assets/favicon.png',       size: 64,   px: 6  },
+
+    // PWA icons. These live in public/, which `expo export` copies verbatim into
+    // dist/, so manifest.json can reference them at stable, unhashed paths.
+    // (public/assets/ is reserved by Metro, so they stay at the public root.)
+    { file: 'public/icon-192.png',         size: 192, px: 16 },
+    { file: 'public/icon-512.png',         size: 512, px: 44 },
+    { file: 'public/apple-touch-icon.png', size: 180, px: 15 },
+    // Maskable needs ~20% safe-area padding, so the sprite is drawn smaller.
+    { file: 'public/icon-maskable-512.png', size: 512, px: 32 },
   ];
 
   for (const { file, size, px } of targets) {
+    const out = path.join(__dirname, file);
+    fs.mkdirSync(path.dirname(out), { recursive: true });
     const svg = buildSvg({ size, px });
-    await sharp(Buffer.from(svg)).png().toFile(path.join(__dirname, file));
+    await sharp(Buffer.from(svg)).png().toFile(out);
     console.log(`✓ ${file}`);
   }
   console.log('\nAll icons generated!');

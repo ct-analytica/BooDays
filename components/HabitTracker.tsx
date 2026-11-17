@@ -1,12 +1,13 @@
 import React, { useState, useMemo } from 'react';
 import {
   View, Text, TouchableOpacity, Modal, TextInput,
-  ScrollView, StyleSheet, KeyboardAvoidingView, Platform, Alert,
+  ScrollView, StyleSheet, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { useHabits } from '../context/HabitContext';
 import { ColorScheme, PIXEL_FONT } from '../constants/theme';
 import { getTodayEST } from '../utils/dateUtils';
+import { confirmDestructive } from '../utils/confirm';
 import { DailyRecord } from '../types';
 
 // ─── styles ──────────────────────────────────────────────────────────────────
@@ -113,10 +114,12 @@ const PoolModal: React.FC<{ visible: boolean; onClose: () => void }> = ({ visibl
   };
 
   const handleRemove = (id: string, name: string) => {
-    Alert.alert('Remove habit?', `Remove "${name}" from your pool?`, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Remove', style: 'destructive', onPress: () => removeHabit(id) },
-    ]);
+    confirmDestructive(
+      'Remove habit?',
+      `Remove "${name}" from your pool?`,
+      () => removeHabit(id),
+      'Remove'
+    );
   };
 
   return (
