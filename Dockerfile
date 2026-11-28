@@ -7,11 +7,9 @@ WORKDIR /build
 # Debian/glibc base so sharp and better-sqlite3 can use published prebuilds
 # instead of compiling (musl/alpine would force a full toolchain build).
 COPY package.json package-lock.json ./
-# `npm install`, not `npm ci`: package.json dropped expo-notifications and
-# expo-splash-screen, and the committed lockfile has not been regenerated yet
-# (the build host has no npm). Switch this back to `npm ci` once the lock is
-# refreshed, for reproducible builds.
-RUN npm install --no-audit --no-fund
+# `npm ci` for reproducible builds: it installs exactly what the lockfile
+# pins and fails loudly if the lockfile and package.json disagree.
+RUN npm ci --no-audit --no-fund
 
 COPY . .
 # Writes PWA icons into public/, which `expo export` then copies into dist/.
