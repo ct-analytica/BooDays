@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { db, seedDefaults } from './db.js';
-import { isValidTz } from './time.js';
+import { isValidTz } from '../shared/time.js';
 import { hashPassword, verifyPassword } from './password.js';
 
 export const COOKIE_NAME = 'boodays_session';

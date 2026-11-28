@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import { Entry } from '../types';
-import { isWeekendEST } from '../utils/dateUtils';
+import { isWeekend } from '../utils/dateUtils';
 import { api } from '../utils/api';
 import { readCache, writeCache } from '../utils/cache';
 import { useAuth } from './AuthContext';
@@ -36,7 +36,7 @@ export const ScheduleProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [pushState, setPushState] = useState<PushState>('default');
   const [pushDevices, setPushDevices] = useState(0);
 
-  const weekend = isWeekendEST();
+  const weekend = isWeekend(user?.tz || 'America/New_York');
   const todayEntries = weekend ? weekendEntries : weekdayEntries;
 
   const weRef = useRef(weekendEntries);

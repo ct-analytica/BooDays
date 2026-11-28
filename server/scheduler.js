@@ -1,7 +1,7 @@
 import { db, getSchedule } from './db.js';
 import { listUsers, purgeExpiredSessions } from './auth.js';
 import { sendToUser, pushConfigured } from './push.js';
-import { localDate, localHHMM, normalizeHHMM } from './time.js';
+import { localDate, localHHMM, normalizeHHMM } from '../shared/time.js';
 
 const q = {
   markFired: db.prepare(

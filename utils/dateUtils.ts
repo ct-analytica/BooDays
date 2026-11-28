@@ -1,46 +1,33 @@
-/** Returns 'YYYY-MM-DD' in Eastern Time */
-export const getTodayEST = (): string => {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/New_York',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(new Date());
-  const y = parts.find(p => p.type === 'year')!.value;
-  const m = parts.find(p => p.type === 'month')!.value;
-  const d = parts.find(p => p.type === 'day')!.value;
-  return `${y}-${m}-${d}`;
-};
+/**
+ * Client-side date helpers.
+ *
+ * Every function takes an explicit `tz` and delegates to shared/time.js — the
+ * same module the reminder scheduler uses on the server. That is deliberate: if
+ * the UI decided "today" or "is it the weekend" in a different zone than the
+ * server, the schedule you see would not be the schedule that fires.
+ *
+ * Use the `useTz()` hook from context/AuthContext to get the signed-in
+ * account's timezone.
+ */
 
-/** Returns current minutes-since-midnight in Eastern Time */
-export const getESTMinutes = (): number => {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/New_York',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).formatToParts(new Date());
-  const h = parseInt(parts.find(p => p.type === 'hour')!.value, 10);
-  const m = parseInt(parts.find(p => p.type === 'minute')!.value, 10);
-  return h * 60 + m;
-};
+import { localDate, minutesOfDay } from '../shared/time.js';
 
-/** True if today (EST) is Saturday or Sunday */
-export const isWeekendEST = (): boolean => {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/New_York',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(new Date());
-  const y = parseInt(parts.find(p => p.type === 'year')!.value, 10);
-  const mo = parseInt(parts.find(p => p.type === 'month')!.value, 10) - 1;
-  const d = parseInt(parts.find(p => p.type === 'day')!.value, 10);
-  const dow = new Date(y, mo, d).getDay(); // 0=Sun, 6=Sat
-  return dow === 0 || dow === 6;
-};
+export { localDate, localHHMM, minutesOfDay, normalizeHHMM, isValidTz } from '../shared/time.js';
 
-/** 0=New Moon … 4=Full Moon … 7=Waning Crescent */
+/** 'YYYY-MM-DD' in the account's timezone. */
+export const getToday = (tz: string): string => localDate(tz).date;
+
+/** Minutes since midnight in the account's timezone. */
+export const getMinutesOfDay = (tz: string): number => minutesOfDay(tz);
+
+/** True if today is Saturday or Sunday in the account's timezone. */
+export const isWeekend = (tz: string): boolean => localDate(tz).isWeekend;
+
+/**
+ * 0=New Moon … 4=Full Moon … 7=Waning Crescent.
+ * Timezone-independent: the lunar phase is a property of the instant, not of
+ * where the observer happens to be.
+ */
 export const getMoonPhaseIndex = (): number => {
   const knownNew = new Date('2000-01-06T18:14:00Z').getTime();
   const lunarCycle = 29.530588853 * 24 * 60 * 60 * 1000;

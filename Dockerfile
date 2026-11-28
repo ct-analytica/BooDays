@@ -49,6 +49,8 @@ ENV NODE_ENV=production \
 WORKDIR /app
 
 COPY server/ ./server/
+# The server imports ../shared/time.js, so the shared module must ship too.
+COPY shared/ ./shared/
 COPY --from=deps /deps/node_modules ./server/node_modules
 COPY --from=web /build/dist ./dist
 

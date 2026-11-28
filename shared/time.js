@@ -1,7 +1,13 @@
 /**
- * Timezone helpers. These mirror the client-side logic in ../utils/dateUtils.ts
- * but take an explicit tz so each user can have their own, and so the scheduler
- * and the UI always agree on where a day starts and ends.
+ * Day and time math, shared by the web client and the reminder scheduler.
+ *
+ * This is deliberately one module used by both sides. The server decides when a
+ * reminder fires from the account's timezone; if the UI computed "today" or
+ * "is it the weekend" in a different zone, the schedule a user sees would not be
+ * the schedule that actually fires.
+ *
+ * Everything goes through Intl rather than Date's local-time methods, so the
+ * result depends on the passed `tz` and never on the host's TZ setting.
  */
 
 const DATE_FMT = new Map();
@@ -36,33 +42,39 @@ const timeFormatter = (tz) => {
   return f;
 };
 
-/** Returns { date: 'YYYY-MM-DD', weekday: 'Mon', isWeekend: bool } for `tz`. */
+const part = (parts, type) => parts.find((p) => p.type === type).value;
+
+/** Returns { date: 'YYYY-MM-DD', weekday: 'Mon', isWeekend: boolean } in `tz`. */
 export const localDate = (tz, when = new Date()) => {
   const parts = dateFormatter(tz).formatToParts(when);
-  const get = (type) => parts.find((p) => p.type === type).value;
-  const weekday = get('weekday');
+  const weekday = part(parts, 'weekday');
   return {
-    date: `${get('year')}-${get('month')}-${get('day')}`,
+    date: `${part(parts, 'year')}-${part(parts, 'month')}-${part(parts, 'day')}`,
     weekday,
     isWeekend: weekday === 'Sat' || weekday === 'Sun',
   };
 };
 
 /**
- * Returns the wall-clock time in `tz` as 'HH:MM'.
- * Intl renders midnight as '24' under hour12:false in some ICU versions, so it
- * is normalised back to '00' to match the 'HH:MM' strings users type in.
+ * Wall-clock time in `tz` as 'HH:MM'. Some ICU versions render midnight as '24'
+ * under hour12:false, so it is normalised back to '00' to match the 'HH:MM'
+ * strings users type into the schedule.
  */
 export const localHHMM = (tz, when = new Date()) => {
   const parts = timeFormatter(tz).formatToParts(when);
-  const get = (type) => parts.find((p) => p.type === type).value;
-  const hour = get('hour') === '24' ? '00' : get('hour');
-  return `${hour}:${get('minute')}`;
+  const hour = part(parts, 'hour') === '24' ? '00' : part(parts, 'hour');
+  return `${hour}:${part(parts, 'minute')}`;
+};
+
+/** Minutes since midnight in `tz`. Drives the day-progress bar and up-next. */
+export const minutesOfDay = (tz, when = new Date()) => {
+  const [h, m] = localHHMM(tz, when).split(':');
+  return Number(h) * 60 + Number(m);
 };
 
 /**
- * Canonicalises a user-typed time to 'HH:MM', or returns null if it isn't a time.
- * The entry form accepts free text, so '7:30' and '7.30' need to survive and
+ * Canonicalises a user-typed time to 'HH:MM', or null if it isn't a time.
+ * The entry form accepts free text, so '7:30' and '7.30' must survive and
  * compare equal to the zero-padded value localHHMM produces.
  */
 export const normalizeHHMM = (raw) => {

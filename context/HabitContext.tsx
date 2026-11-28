@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { Habit, DailyRecord } from '../types';
-import { getTodayEST } from '../utils/dateUtils';
+import { getToday } from '../utils/dateUtils';
 import { api } from '../utils/api';
 import { readCache, writeCache } from '../utils/cache';
 import { useAuth } from './AuthContext';
@@ -29,7 +29,7 @@ export const HabitProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [history, setHistory] = useState<DailyRecord[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  const today = getTodayEST();
+  const today = getToday(user?.tz || 'America/New_York');
   const todayRecord = history.find((r) => r.date === today) ?? null;
 
   useEffect(() => {

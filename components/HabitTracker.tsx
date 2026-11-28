@@ -6,7 +6,6 @@ import {
 import { useTheme } from '../context/ThemeContext';
 import { useHabits } from '../context/HabitContext';
 import { ColorScheme, PIXEL_FONT } from '../constants/theme';
-import { getTodayEST } from '../utils/dateUtils';
 import { confirmDestructive } from '../utils/confirm';
 import { DailyRecord } from '../types';
 

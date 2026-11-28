@@ -18,7 +18,7 @@ import {
   countSubscriptions,
   sendToUser,
 } from './push.js';
-import { normalizeHHMM, localDate } from './time.js';
+import { normalizeHHMM, localDate } from '../shared/time.js';
 
 const MAX_ENTRIES = 100;
 const MAX_HABITS = 100;
@@ -177,22 +177,4 @@ router.post('/push/test', async (req, res) => {
     tag: `test-${Date.now()}`,
   });
   res.json(result);
-});
-
-// ─── one-time import of pre-existing localStorage data ───────────────────────
-
-router.post('/import', (req, res) => {
-  const { weekday, weekend, habits, records, palette } = req.body ?? {};
-  try {
-    if (weekday) setSchedule(req.user.id, 'weekday', cleanEntries(weekday));
-    if (weekend) setSchedule(req.user.id, 'weekend', cleanEntries(weekend));
-    if (habits) setHabits(req.user.id, cleanHabits(habits));
-    if (Array.isArray(records)) {
-      records.forEach((r) => putRecord(req.user.id, cleanRecord(r)));
-    }
-    if (palette === 'purple' || palette === 'october') setSettings(req.user.id, palette);
-  } catch (err) {
-    return res.status(400).json({ error: err.message });
-  }
-  res.json({ ok: true, schedule: getSchedule(req.user.id), habits: getHabits(req.user.id) });
 });

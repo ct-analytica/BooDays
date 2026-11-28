@@ -142,12 +142,4 @@ export const api = {
     request<{ sent: number; failed: number; pruned: number }>('/push/test', {
       method: 'POST',
     }),
-
-  importLocal: (payload: {
-    weekday?: Entry[];
-    weekend?: Entry[];
-    habits?: Habit[];
-    records?: DailyRecord[];
-    palette?: PaletteName;
-  }) => request<{ ok: true }>('/import', { method: 'POST', body: body(payload) }),
 };

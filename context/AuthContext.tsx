@@ -16,11 +16,14 @@ interface AuthCtx {
 
 const AuthContext = createContext<AuthCtx>({} as AuthCtx);
 
-const guessTz = (): string | undefined => {
+const FALLBACK_TZ = 'America/New_York';
+
+/** The browser's own timezone, used at registration and before sign-in. */
+const browserTz = (): string => {
   try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || FALLBACK_TZ;
   } catch {
-    return undefined;
+    return FALLBACK_TZ;
   }
 };
 
@@ -55,7 +58,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const register = useCallback(async (username: string, password: string, code: string) => {
-    const { user: u } = await api.register(username, password, code, guessTz());
+    const { user: u } = await api.register(username, password, code, browserTz());
     setUser(u);
     setOffline(false);
   }, []);
@@ -75,3 +78,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 };
 
 export const useAuth = () => useContext(AuthContext);
+
+/**
+ * The timezone all date math should use: the signed-in account's, falling back
+ * to the browser's before sign-in. Pair with the helpers in utils/dateUtils so
+ * the UI and the server's reminder scheduler always agree on where a day ends.
+ */
+export const useTz = (): string => {
+  const { user } = useContext(AuthContext);
+  return user?.tz || browserTz();
+};

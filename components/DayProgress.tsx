@@ -2,14 +2,15 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { ColorScheme, PIXEL_FONT } from '../constants/theme';
-import { getESTMinutes } from '../utils/dateUtils';
+import { getMinutesOfDay } from '../utils/dateUtils';
+import { useTz } from '../context/AuthContext';
 
 const DAY_START = 5 * 60 + 30;  // 05:30
 const DAY_END   = 23 * 60;      // 23:00
 const BLOCKS    = 20;
 
-const getProgress = () => {
-  const mins = getESTMinutes();
+const getProgress = (tz: string) => {
+  const mins = getMinutesOfDay(tz);
   return Math.min(1, Math.max(0, (mins - DAY_START) / (DAY_END - DAY_START)));
 };
 
@@ -27,13 +28,15 @@ const createStyles = (c: ColorScheme) =>
 
 export const DayProgress: React.FC = () => {
   const { colors } = useTheme();
+  const tz = useTz();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const [progress, setProgress] = useState(getProgress);
+  const [progress, setProgress] = useState(() => getProgress(tz));
 
   useEffect(() => {
-    const id = setInterval(() => setProgress(getProgress()), 60_000);
+    setProgress(getProgress(tz));
+    const id = setInterval(() => setProgress(getProgress(tz)), 60_000);
     return () => clearInterval(id);
-  }, []);
+  }, [tz]);
 
   const filled = Math.floor(progress * BLOCKS);
   const pct = Math.round(progress * 100);

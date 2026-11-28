@@ -56,3 +56,6 @@ public/apple-touch-icon.png
 
 # KDE folder metadata
 .directory
+
+# Claude Code local overrides (machine-specific, not for sharing)
+.claude/settings.local.json

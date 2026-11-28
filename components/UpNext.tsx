@@ -3,15 +3,21 @@ import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { useSchedule } from '../context/ScheduleContext';
 import { ColorScheme, PIXEL_FONT } from '../constants/theme';
-import { getESTMinutes } from '../utils/dateUtils';
+import { getMinutesOfDay, normalizeHHMM } from '../utils/dateUtils';
+import { useTz } from '../context/AuthContext';
 
-const getUpNext = (entries: { time: string; label: string }[]) => {
-  const nowMins = getESTMinutes();
+const getUpNext = (entries: { time: string; label: string }[], tz: string) => {
+  const nowMins = getMinutesOfDay(tz);
   const sorted = entries
     .map(e => {
-      const [h, m] = e.time.split(':').map(Number);
+      // Times are canonicalised server-side on save, but normalise defensively
+      // so a stray '7:30' sorts correctly rather than silently becoming NaN.
+      const hhmm = normalizeHHMM(e.time);
+      if (!hhmm) return null;
+      const [h, m] = hhmm.split(':').map(Number);
       return { label: e.label, mins: h * 60 + m };
     })
+    .filter((e): e is { label: string; mins: number } => e !== null)
     .filter(e => e.mins > nowMins)
     .sort((a, b) => a.mins - b.mins);
 
@@ -49,14 +55,15 @@ const createStyles = (c: ColorScheme) =>
 export const UpNext: React.FC = () => {
   const { colors } = useTheme();
   const { todayEntries } = useSchedule();
+  const tz = useTz();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const [info, setInfo] = useState(() => getUpNext(todayEntries));
+  const [info, setInfo] = useState(() => getUpNext(todayEntries, tz));
 
   useEffect(() => {
-    setInfo(getUpNext(todayEntries));
-    const id = setInterval(() => setInfo(getUpNext(todayEntries)), 30_000);
+    setInfo(getUpNext(todayEntries, tz));
+    const id = setInterval(() => setInfo(getUpNext(todayEntries, tz)), 30_000);
     return () => clearInterval(id);
-  }, [todayEntries]);
+  }, [todayEntries, tz]);
 
   if (!info) {
     return <Text style={styles.done}>✦ ALL DONE FOR TODAY ✦</Text>;
