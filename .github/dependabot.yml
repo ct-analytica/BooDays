@@ -1,0 +1,37 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+    # Expo SDK packages are a coordinated family: `expo`, the `expo-*` modules
+    # and `react-native` are released together and pinned to one SDK version.
+    # Bumping any of them alone produces a lockfile that `npm ci` rejects, which
+    # is exactly how SDK 58 landed against SDK 56 packages and broke main.
+    # Group them so they can only ever move as a set, and ignore majors so an
+    # SDK migration stays a deliberate, hand-verified piece of work.
+    groups:
+      expo-sdk:
+        patterns:
+          - "expo"
+          - "expo-*"
+          - "@expo/*"
+          - "@expo-google-fonts/*"
+          - "react-native"
+          - "react-native-*"
+    ignore:
+      - dependency-name: "expo"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@expo/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-native"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # React must match the react-native/Expo pairing.
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major"]
