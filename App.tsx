@@ -77,7 +77,7 @@ const Inner: React.FC = () => {
 
         {/* ── Header ── */}
         <View style={styles.header}>
-          <Sprite name="lanternRed" scale={2} fps={6} />
+          <Sprite name="lanternHouse" scale={2} fps={6} />
           <View style={styles.headerCenter}>
             <Text style={styles.appTitle}>BOO</Text>
             <Text style={styles.appSub}>DAYS</Text>
