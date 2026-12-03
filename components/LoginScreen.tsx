@@ -6,7 +6,7 @@ import {
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { ColorScheme, PIXEL_FONT, BODY_FONT } from '../constants/theme';
-import { Ghost, Mushroom } from './PixelSprites';
+import { Sprite } from './Sprite';
 
 const createStyles = (c: ColorScheme) =>
   StyleSheet.create({
@@ -92,9 +92,9 @@ export const LoginScreen: React.FC = () => {
         </View>
 
         <View style={styles.sprites}>
-          <Ghost pixelSize={4} />
-          <Mushroom pixelSize={4} />
-          <Ghost pixelSize={4} />
+          <Sprite name="ghosts" scale={3} fps={3} />
+          <Sprite name="lanternPaper" scale={2} fps={6} />
+          <Sprite name="slimes" scale={3} fps={4} />
         </View>
 
         {offline && (

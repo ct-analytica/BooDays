@@ -8,7 +8,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { ScheduleProvider } from './context/ScheduleContext';
 import { HabitProvider } from './context/HabitContext';
-import { ColorScheme, PIXEL_FONT, BODY_FONT } from './constants/theme';
+import { ColorScheme, PIXEL_FONT, BODY_FONT, SECTION_COLORS } from './constants/theme';
 
 import { Clock }         from './components/Clock';
 import { PomodoroTimer } from './components/PomodoroTimer';
@@ -18,7 +18,7 @@ import { UpNext }        from './components/UpNext';
 import { DayProgress }   from './components/DayProgress';
 import { MoonPhase }     from './components/MoonPhase';
 import { LoginScreen }   from './components/LoginScreen';
-import { Ghost, Cat, Mushroom } from './components/PixelSprites';
+import { Sprite } from './components/Sprite';
 import { ensurePixelRendering } from './utils/pixelRendering';
 
 // ─── shared sub-components ────────────────────────────────────────────────────
@@ -77,21 +77,21 @@ const Inner: React.FC = () => {
 
         {/* ── Header ── */}
         <View style={styles.header}>
-          <Ghost pixelSize={5} />
+          <Sprite name="lanternRed" scale={2} fps={6} />
           <View style={styles.headerCenter}>
             <Text style={styles.appTitle}>BOO</Text>
             <Text style={styles.appSub}>DAYS</Text>
           </View>
-          <Cat pixelSize={5} />
+          <Sprite name="lanternHouse" scale={2} fps={6} />
         </View>
 
         {/* Sprite row */}
         <View style={styles.spritesRow}>
-          <Ghost pixelSize={3} />
-          <Mushroom pixelSize={4} />
-          <Ghost pixelSize={3} />
-          <Mushroom pixelSize={4} />
-          <Ghost pixelSize={3} />
+          <Sprite name="ghosts" scale={2} fps={3} />
+          <Sprite name="pumpkins" scale={2} playing={false} frameIndex={0} />
+          <Sprite name="scarecrow" scale={2} fps={4} />
+          <Sprite name="pumpkins" scale={2} playing={false} frameIndex={5} />
+          <Sprite name="slimes" scale={2} fps={4} />
         </View>
 
         {/* Account */}
@@ -120,7 +120,7 @@ const Inner: React.FC = () => {
         <PixelDivider color={colors.border} />
 
         {/* ── Clock ── */}
-        <View style={[styles.card, { borderColor: colors.purpleLight }]}>
+        <View style={[styles.card, { borderColor: SECTION_COLORS.time }]}>
           <Text style={styles.sectionLabel}>* TIME *</Text>
           <Clock />
         </View>
@@ -128,7 +128,7 @@ const Inner: React.FC = () => {
         <PixelDivider color={colors.border} />
 
         {/* ── Pomodoro ── */}
-        <View style={[styles.card, { borderColor: colors.pink }]}>
+        <View style={[styles.card, { borderColor: SECTION_COLORS.pomodoro }]}>
           <Text style={styles.sectionLabel}>* POMODORO *</Text>
           <PomodoroTimer />
         </View>
@@ -136,22 +136,22 @@ const Inner: React.FC = () => {
         <PixelDivider color={colors.border} />
 
         {/* ── Schedule ── */}
-        <View style={[styles.card, { borderColor: colors.teal }]}>
+        <View style={[styles.card, { borderColor: SECTION_COLORS.schedule }]}>
           <Itinerary />
         </View>
 
         <PixelDivider color={colors.border} />
 
         {/* ── Habit tracker ── */}
-        <View style={[styles.card, { borderColor: colors.gold }]}>
+        <View style={[styles.card, { borderColor: SECTION_COLORS.habits }]}>
           <HabitTracker />
         </View>
 
         {/* Footer */}
         <View style={styles.footer}>
-          <Ghost pixelSize={3} />
+          <Sprite name="crittersA" scale={2} fps={5} />
           <Text style={styles.footerText}>( ˶ˆ꒳ˆ˵ )</Text>
-          <Mushroom pixelSize={3} />
+          <Sprite name="crittersB" scale={2} fps={5} />
         </View>
 
       </ScrollView>
