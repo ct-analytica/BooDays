@@ -7,7 +7,6 @@
  */
 
 import { Entry, Habit, DailyRecord } from '../types';
-import { PaletteName } from '../constants/theme';
 
 export class ApiError extends Error {
   status: number;
@@ -112,13 +111,7 @@ export const api = {
       body: body({ record }),
     }),
 
-  getSettings: () => request<{ palette: PaletteName; tz: string }>('/settings'),
-
-  putSettings: (palette: PaletteName) =>
-    request<{ palette: PaletteName }>('/settings', {
-      method: 'PUT',
-      body: body({ palette }),
-    }),
+  getSettings: () => request<{ tz: string }>('/settings'),
 
   // ─── push ──────────────────────────────────────────────────────────────────
 

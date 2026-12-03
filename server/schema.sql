@@ -40,9 +40,16 @@ CREATE TABLE IF NOT EXISTS habit_records (
   PRIMARY KEY (user_id, date)
 );
 
+-- `palette` is VESTIGIAL. The theme toggle was removed in the pixel-art
+-- redesign and nothing reads this column.
+--
+-- It is still declared because this project has no migration runner: db.js runs
+-- this file as CREATE TABLE IF NOT EXISTS on every boot, so deleting the column
+-- here would NOT drop it from any existing /data/boodays.db, and the table would
+-- silently diverge from this schema. It stays until a migration runner exists.
 CREATE TABLE IF NOT EXISTS settings (
   user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-  palette TEXT NOT NULL DEFAULT 'purple'
+  palette TEXT NOT NULL DEFAULT 'unused'
 );
 
 -- endpoint is globally unique: one browser profile maps to exactly one

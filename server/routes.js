@@ -6,8 +6,6 @@ import {
   setHabits,
   getRecords,
   putRecord,
-  getSettings,
-  setSettings,
 } from './db.js';
 import { requireAuth } from './auth.js';
 import {
@@ -126,16 +124,20 @@ router.put('/records', (req, res) => {
 // ─── settings ────────────────────────────────────────────────────────────────
 
 router.get('/settings', (req, res) => {
-  res.json({ ...getSettings(req.user.id), tz: req.user.tz });
+  res.json({ tz: req.user.tz });
 });
 
+/**
+ * Kept deliberately, and deliberately tolerant.
+ *
+ * The theme toggle is gone, so there is nothing here to set. But public/sw.js
+ * serves a cached app shell, so a phone that has not reloaded since the
+ * redesign will still PUT { palette: 'october' } from the old bundle. Deleting
+ * this route would turn that into a 404 in the user's face. It accepts any
+ * body, stores nothing, and returns the current settings.
+ */
 router.put('/settings', (req, res) => {
-  const { palette } = req.body ?? {};
-  if (palette !== 'purple' && palette !== 'october') {
-    return res.status(400).json({ error: 'palette must be "purple" or "october"' });
-  }
-  setSettings(req.user.id, palette);
-  res.json(getSettings(req.user.id));
+  res.json({ tz: req.user.tz });
 });
 
 // ─── push ────────────────────────────────────────────────────────────────────

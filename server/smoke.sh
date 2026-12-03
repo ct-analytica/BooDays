@@ -76,9 +76,11 @@ ck "A sees 1 entry"            "$(curl -s -b $A_JAR $BASE/api/schedule | field '
 ck "B still has its own 7"     "$(curl -s -b $B_JAR $BASE/api/schedule | field '.weekday.length')" "7"
 ck "B never sees A's marker"   "$(curl -s -b $B_JAR $BASE/api/schedule | grep -c 'A-only-marker')" "0"
 
-curl -s -b $A_JAR -X PUT -H 'Content-Type: application/json' -d '{"palette":"october"}' $BASE/api/settings >/dev/null
-ck "A palette october"  "$(curl -s -b $A_JAR $BASE/api/settings | field '.palette')" "october"
-ck "B palette untouched" "$(curl -s -b $B_JAR $BASE/api/settings | field '.palette')" "purple"
+# The theme toggle is gone, but sw.js serves a cached shell: a phone that has
+# not reloaded still PUTs a palette from the old bundle. That must not 404.
+ck "A tz is set"                 "$(curl -s -b $A_JAR $BASE/api/settings | field '.tz')" "America/New_York"
+ck "B tz is its own"             "$(curl -s -b $B_JAR $BASE/api/settings | field '.tz')" "America/New_York"
+ck "stale palette PUT tolerated" "$(code -b $A_JAR -X PUT -H 'Content-Type: application/json' -d '{"palette":"october"}' $BASE/api/settings)" "200"
 
 echo "--- push registration ---"
 ck "vapid key served"   "$(curl -s -b $A_JAR $BASE/api/push/key | field '.key.length')" "87"

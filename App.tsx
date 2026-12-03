@@ -7,7 +7,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { ScheduleProvider } from './context/ScheduleContext';
 import { HabitProvider } from './context/HabitContext';
-import { ColorScheme, PALETTE_LABELS, PIXEL_FONT } from './constants/theme';
+import { ColorScheme, PIXEL_FONT } from './constants/theme';
 
 import { Clock }         from './components/Clock';
 import { PomodoroTimer } from './components/PomodoroTimer';
@@ -45,10 +45,8 @@ const createStyles = (c: ColorScheme) =>
     },
     appSub: { fontFamily: PIXEL_FONT, fontSize: 10, color: c.purpleLight, letterSpacing: 6, marginTop: 4 },
     spritesRow: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'flex-end', paddingVertical: 4 },
-    // account + palette row
+    // account row
     controlRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-    pill: { borderWidth: 2, borderColor: c.border, backgroundColor: c.bgCard, paddingHorizontal: 12, paddingVertical: 7 },
-    paletteBtnText: { fontFamily: PIXEL_FONT, fontSize: 7, color: c.gold, letterSpacing: 1 },
     userText: { fontFamily: PIXEL_FONT, fontSize: 6, color: c.textMuted, letterSpacing: 1 },
     signOutText: { fontFamily: PIXEL_FONT, fontSize: 6, color: c.purpleLight, letterSpacing: 1 },
     // info row (moon + progress)
@@ -66,7 +64,7 @@ const createStyles = (c: ColorScheme) =>
 // ─── inner app (needs theme + auth context) ──────────────────────────────────
 
 const Inner: React.FC = () => {
-  const { colors, palette, togglePalette } = useTheme();
+  const { colors } = useTheme();
   const { user, logout } = useAuth();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
@@ -94,12 +92,9 @@ const Inner: React.FC = () => {
           <Ghost pixelSize={3} />
         </View>
 
-        {/* Account + palette */}
+        {/* Account */}
         <View style={styles.controlRow}>
           <Text style={styles.userText}>{user?.username.toUpperCase()}</Text>
-          <TouchableOpacity style={styles.pill} onPress={togglePalette}>
-            <Text style={styles.paletteBtnText}>{PALETTE_LABELS[palette]}</Text>
-          </TouchableOpacity>
           <TouchableOpacity onPress={logout}>
             <Text style={styles.signOutText}>SIGN OUT</Text>
           </TouchableOpacity>

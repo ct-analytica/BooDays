@@ -73,11 +73,13 @@ const q = {
     'SELECT date, selected_ids, completed_ids FROM habit_records WHERE user_id = ? ORDER BY date DESC LIMIT ?'
   ),
 
+  // `palette` is vestigial (see schema.sql) but still NOT NULL on existing
+  // databases, so inserts must still supply it. Nothing reads it.
   upsertSettings: db.prepare(`
-    INSERT INTO settings (user_id, palette) VALUES (?, ?)
-    ON CONFLICT (user_id) DO UPDATE SET palette = excluded.palette
+    INSERT INTO settings (user_id, palette) VALUES (?, 'unused')
+    ON CONFLICT (user_id) DO NOTHING
   `),
-  selectSettings: db.prepare('SELECT palette FROM settings WHERE user_id = ?'),
+  selectSettings: db.prepare('SELECT user_id FROM settings WHERE user_id = ?'),
 };
 
 export const seedDefaults = (userId) => {
@@ -85,7 +87,7 @@ export const seedDefaults = (userId) => {
     DEFAULT_WEEKDAY.forEach((e) => q.insertEntry.run(userId, 'weekday', e.id, e.time, e.label));
     DEFAULT_WEEKEND.forEach((e) => q.insertEntry.run(userId, 'weekend', e.id, e.time, e.label));
     DEFAULT_HABITS.forEach((h, i) => q.insertHabit.run(userId, h.id, h.name, i));
-    q.upsertSettings.run(userId, 'purple');
+    q.upsertSettings.run(userId);
   });
   seed();
 };
@@ -135,5 +137,5 @@ export const putRecord = (userId, record) =>
 
 // ─── settings ────────────────────────────────────────────────────────────────
 
-export const getSettings = (userId) => q.selectSettings.get(userId) ?? { palette: 'purple' };
-export const setSettings = (userId, palette) => q.upsertSettings.run(userId, palette);
+export const getSettings = (userId) => q.selectSettings.get(userId) ?? {};
+export const ensureSettings = (userId) => q.upsertSettings.run(userId);

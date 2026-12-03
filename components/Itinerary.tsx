@@ -15,14 +15,14 @@ const createStyles = (c: ColorScheme) =>
     // day tabs
     tabs: { flexDirection: 'row', marginBottom: 12, borderWidth: 2, borderColor: c.border },
     tab: { flex: 1, paddingVertical: 8, alignItems: 'center', backgroundColor: c.bgCard },
-    tabActive: { backgroundColor: c.border },
+    tabActive: { backgroundColor: c.purple },
     tabText: { fontFamily: PIXEL_FONT, fontSize: 6, color: c.textMuted },
     tabTextActive: { color: c.white },
     tabDot: { width: 5, height: 5, backgroundColor: c.gold, position: 'absolute', top: 3, right: 8 },
     // notification banner
     banner: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.bgCardLight, borderWidth: 1, borderColor: c.border, padding: 8, marginBottom: 10, gap: 8 },
     bannerText: { fontFamily: PIXEL_FONT, fontSize: 6, color: c.textMuted, flex: 1 },
-    bannerBtn: { backgroundColor: c.border, paddingHorizontal: 8, paddingVertical: 4 },
+    bannerBtn: { backgroundColor: c.purple, paddingHorizontal: 8, paddingVertical: 4 },
     bannerBtnText: { fontFamily: PIXEL_FONT, fontSize: 6, color: c.white },
     // entries
     row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: c.bgCardLight },

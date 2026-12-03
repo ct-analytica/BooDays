@@ -6,7 +6,7 @@
     "web": "expo start --web",
     "export:web": "expo export --platform web",
     "icons": "node generate-icon.js",
-    "test": "node shared/time.test.mjs && node server/password.test.mjs && node server/isolation.test.mjs"
+    "test": "node server/palette.test.mjs && node shared/time.test.mjs && node server/password.test.mjs && node server/isolation.test.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/press-start-2p": "^0.4.1",
