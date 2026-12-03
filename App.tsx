@@ -2,12 +2,13 @@ import React, { useMemo } from 'react';
 import { ScrollView, View, Text, TouchableOpacity, StyleSheet, SafeAreaView } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts, PressStart2P_400Regular } from '@expo-google-fonts/press-start-2p';
+import { PixelifySans_400Regular } from '@expo-google-fonts/pixelify-sans';
 
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { ScheduleProvider } from './context/ScheduleContext';
 import { HabitProvider } from './context/HabitContext';
-import { ColorScheme, PIXEL_FONT } from './constants/theme';
+import { ColorScheme, PIXEL_FONT, BODY_FONT } from './constants/theme';
 
 import { Clock }         from './components/Clock';
 import { PomodoroTimer } from './components/PomodoroTimer';
@@ -47,8 +48,8 @@ const createStyles = (c: ColorScheme) =>
     spritesRow: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'flex-end', paddingVertical: 4 },
     // account row
     controlRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-    userText: { fontFamily: PIXEL_FONT, fontSize: 6, color: c.textMuted, letterSpacing: 1 },
-    signOutText: { fontFamily: PIXEL_FONT, fontSize: 6, color: c.purpleLight, letterSpacing: 1 },
+    userText: { fontFamily: BODY_FONT, fontSize: 11, color: c.textMuted, letterSpacing: 0 },
+    signOutText: { fontFamily: BODY_FONT, fontSize: 11, color: c.purpleLight, letterSpacing: 0 },
     // info row (moon + progress)
     infoCard: { backgroundColor: c.bgCard, borderWidth: 3, borderColor: c.borderAccent, padding: 12, gap: 10 },
     infoRow:  { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
@@ -58,7 +59,7 @@ const createStyles = (c: ColorScheme) =>
     sectionLabel: { fontFamily: PIXEL_FONT, fontSize: 7, color: c.textMuted, letterSpacing: 3, textAlign: 'center', marginBottom: 4 },
     // footer
     footer: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', paddingVertical: 8 },
-    footerText: { fontFamily: PIXEL_FONT, fontSize: 8, color: c.purplePale },
+    footerText: { fontFamily: BODY_FONT, fontSize: 13, color: c.purplePale },
   });
 
 // ─── inner app (needs theme + auth context) ──────────────────────────────────
@@ -181,7 +182,7 @@ const Gate: React.FC = () => {
 // ─── root ─────────────────────────────────────────────────────────────────────
 
 export default function App() {
-  const [fontsLoaded] = useFonts({ PressStart2P_400Regular });
+  const [fontsLoaded] = useFonts({ PressStart2P_400Regular, PixelifySans_400Regular });
   if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: '#1a0a2e' }} />;
 
   return (

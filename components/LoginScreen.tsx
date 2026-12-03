@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
-import { ColorScheme, PIXEL_FONT } from '../constants/theme';
+import { ColorScheme, PIXEL_FONT, BODY_FONT } from '../constants/theme';
 import { Ghost, Mushroom } from './PixelSprites';
 
 const createStyles = (c: ColorScheme) =>
@@ -21,7 +21,7 @@ const createStyles = (c: ColorScheme) =>
     sprites: { flexDirection: 'row', justifyContent: 'center', gap: 24, paddingVertical: 8 },
 
     card: { backgroundColor: c.bgCard, borderWidth: 3, borderColor: c.border, padding: 20, gap: 12 },
-    label: { fontFamily: PIXEL_FONT, fontSize: 7, color: c.textMuted, marginBottom: 6 },
+    label: { fontFamily: BODY_FONT, fontSize: 12, color: c.textMuted, marginBottom: 6 },
     input: {
       backgroundColor: c.bgCardLight, borderWidth: 2, borderColor: c.border, color: c.white,
       fontFamily: PIXEL_FONT, fontSize: 9, padding: 10,
@@ -30,13 +30,13 @@ const createStyles = (c: ColorScheme) =>
       backgroundColor: c.purple, borderWidth: 2, borderColor: c.purpleLight,
       paddingVertical: 14, alignItems: 'center', marginTop: 4,
     },
-    submitText: { fontFamily: PIXEL_FONT, fontSize: 9, color: c.white, letterSpacing: 1 },
+    submitText: { fontFamily: BODY_FONT, fontSize: 13, color: c.white, letterSpacing: 0 },
     toggle: { alignItems: 'center', paddingVertical: 10 },
-    toggleText: { fontFamily: PIXEL_FONT, fontSize: 6, color: c.purpleLight, letterSpacing: 1 },
+    toggleText: { fontFamily: BODY_FONT, fontSize: 11, color: c.purpleLight, letterSpacing: 0 },
 
     notice: { borderWidth: 2, borderColor: c.pink, backgroundColor: c.bgCardLight, padding: 10 },
-    noticeText: { fontFamily: PIXEL_FONT, fontSize: 6, color: c.pinkLight, lineHeight: 12 },
-    hint: { fontFamily: PIXEL_FONT, fontSize: 6, color: c.textMuted, textAlign: 'center', lineHeight: 12 },
+    noticeText: { fontFamily: BODY_FONT, fontSize: 11, color: c.pinkLight, lineHeight: 12 },
+    hint: { fontFamily: BODY_FONT, fontSize: 11, color: c.textMuted, textAlign: 'center', lineHeight: 12 },
   });
 
 const MESSAGES: Record<string, string> = {

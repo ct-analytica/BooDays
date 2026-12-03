@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { useSchedule } from '../context/ScheduleContext';
-import { ColorScheme, PIXEL_FONT } from '../constants/theme';
+import { ColorScheme, PIXEL_FONT, BODY_FONT } from '../constants/theme';
 import { getMinutesOfDay, normalizeHHMM } from '../utils/dateUtils';
 import { useTz } from '../context/AuthContext';
 
@@ -46,10 +46,10 @@ const createStyles = (c: ColorScheme) =>
       paddingVertical: 8,
       gap: 10,
     },
-    arrow: { fontFamily: PIXEL_FONT, fontSize: 8, color: c.gold },
-    label: { fontFamily: PIXEL_FONT, fontSize: 7, color: c.text, flex: 1 },
-    time: { fontFamily: PIXEL_FONT, fontSize: 8, color: c.gold },
-    done: { fontFamily: PIXEL_FONT, fontSize: 7, color: c.teal, textAlign: 'center', paddingVertical: 6 },
+    arrow: { fontFamily: BODY_FONT, fontSize: 13, color: c.gold },
+    label: { fontFamily: BODY_FONT, fontSize: 12, color: c.text, flex: 1 },
+    time: { fontFamily: BODY_FONT, fontSize: 13, color: c.gold },
+    done: { fontFamily: BODY_FONT, fontSize: 12, color: c.teal, textAlign: 'center', paddingVertical: 6 },
   });
 
 export const UpNext: React.FC = () => {

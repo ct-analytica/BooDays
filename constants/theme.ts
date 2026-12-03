@@ -54,4 +54,13 @@ export const SECTION_COLORS = {
   habits:   '#DACB80',
 } as const;
 
+/** Display face: title, section labels, the clock. No lowercase, no hinting. */
 export const PIXEL_FONT = 'PressStart2P_400Regular';
+
+/**
+ * Body face. Press Start 2P has no lowercase and is unreadable below ~10px,
+ * which is why every label in this app used to SHOUT at fontSize 5-7. Pixelify
+ * Sans has real lowercase and stays legible small, so body copy can be sentence
+ * case at a size you can actually read at 05:30.
+ */
+export const BODY_FONT = 'PixelifySans_400Regular';

@@ -9,6 +9,7 @@
     "test": "node server/palette.test.mjs && node shared/time.test.mjs && node server/password.test.mjs && node server/isolation.test.mjs"
   },
   "dependencies": {
+    "@expo-google-fonts/pixelify-sans": "^0.4.2",
     "@expo-google-fonts/press-start-2p": "^0.4.1",
     "@expo/metro-runtime": "~56.0.15",
     "@react-native-async-storage/async-storage": "2.2.0",

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
-import { ColorScheme, PIXEL_FONT } from '../constants/theme';
+import { ColorScheme, PIXEL_FONT, BODY_FONT } from '../constants/theme';
 import { getMinutesOfDay } from '../utils/dateUtils';
 import { useTz } from '../context/AuthContext';
 
@@ -23,7 +23,7 @@ const createStyles = (c: ColorScheme) =>
     blockCurrent: { backgroundColor: c.gold },
     blockEmpty: { backgroundColor: c.bgCardLight, borderWidth: 1, borderColor: c.border },
     labels: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
-    label: { fontFamily: PIXEL_FONT, fontSize: 5, color: c.textMuted },
+    label: { fontFamily: BODY_FONT, fontSize: 11, color: c.textMuted },
   });
 
 export const DayProgress: React.FC = () => {
