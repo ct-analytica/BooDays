@@ -106,6 +106,11 @@ ck "manifest is standalone"   "$(curl -s $BASE/manifest.json | field '.display')
 ck "sw.js no-cache"           "$(curl -sI $BASE/sw.js | grep -ci 'cache-control: no-cache')" "1"
 ck "icon-192 → 200"           "$(code $BASE/icon-192.png)" "200"
 ck "SPA fallback → 200"       "$(code $BASE/some/deep/route)" "200"
+# A missing asset must 404, not fall through to the SPA shell. Otherwise a
+# stale cached client asking for its old bundle gets HTML with a 200 and tries
+# to execute it as JavaScript, which fails silently and is maddening to debug.
+ck "missing bundle → 404"     "$(code $BASE/_expo/static/js/web/index-GONE.js)" "404"
+ck "missing png → 404"        "$(code $BASE/sprites/nope.png)" "404"
 
 echo
 echo "$pass passed, $fail failed"

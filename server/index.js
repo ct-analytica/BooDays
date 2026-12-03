@@ -103,8 +103,20 @@ app.use(
   })
 );
 
-// SPA fallback — this app has no server-side routes, so everything else is the shell.
-app.get('*', (_req, res) => {
+/**
+ * SPA fallback — this app has no server-side routes, so everything else is the
+ * shell. Asset-shaped paths are excluded deliberately: without this, a request
+ * for a bundle that no longer exists returns index.html with a 200, and the
+ * browser tries to execute HTML as JavaScript. That is precisely what a client
+ * holding a stale service-worker cache asks for after a redeploy, and it fails
+ * silently. A 404 makes it loud.
+ */
+const ASSET_LIKE = /\.[a-z0-9]{2,5}$/i;
+
+app.get('*', (req, res) => {
+  if (ASSET_LIKE.test(req.path)) {
+    return res.status(404).type('txt').send('Not found');
+  }
   res.setHeader('Cache-Control', 'no-cache');
   res.type('html').send(INDEX_HTML);
 });
