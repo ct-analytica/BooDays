@@ -79,7 +79,6 @@ const q = {
     INSERT INTO settings (user_id, palette) VALUES (?, 'unused')
     ON CONFLICT (user_id) DO NOTHING
   `),
-  selectSettings: db.prepare('SELECT user_id FROM settings WHERE user_id = ?'),
 };
 
 export const seedDefaults = (userId) => {
@@ -135,7 +134,3 @@ export const putRecord = (userId, record) =>
     JSON.stringify(record.completedIds ?? [])
   );
 
-// ─── settings ────────────────────────────────────────────────────────────────
-
-export const getSettings = (userId) => q.selectSettings.get(userId) ?? {};
-export const ensureSettings = (userId) => q.upsertSettings.run(userId);

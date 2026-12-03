@@ -27,14 +27,20 @@ export const frameRect = (frame, cols, cellW, cellH, total) => {
  * Whether a sprite should be running its timer.
  *
  * Pure on purpose: this project has no component test framework, so keeping the
- * decision out of the component is the only way the reduced-motion and
- * failed-sheet behaviours get automated coverage.
+ * decision out of the component is the only way the reduced-motion, hidden-page
+ * and failed-sheet behaviours get automated coverage.
  *
- * @param {{reducedMotion: boolean, playing: boolean, frames: number, failed: boolean}} s
+ * `visible` is the Page Visibility state. A dozen sprite timers ticking in a
+ * backgrounded tab burn phone battery for nothing, and this app is meant to sit
+ * open on a home screen all day, so sprites hold still until the page comes
+ * back. It defaults to true: a caller that does not know about the flag must
+ * keep animating rather than freeze.
+ *
+ * @param {{reducedMotion: boolean, playing: boolean, frames: number, failed: boolean, visible?: boolean}} s
  * @returns {boolean}
  */
-export const shouldAnimate = ({ reducedMotion, playing, frames, failed }) =>
-  !reducedMotion && !!playing && !failed && frames > 1;
+export const shouldAnimate = ({ reducedMotion, playing, frames, failed, visible = true }) =>
+  !reducedMotion && !!playing && !failed && visible && frames > 1;
 
 /**
  * Starting frame for a sprite, so two copies of the same sheet can run out of

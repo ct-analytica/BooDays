@@ -75,5 +75,12 @@ ge('pinkLight on bgCard', contrast(COLORS.pinkLight, COLORS.bgCard), 4.5);
 // pinkLight is used as a BUTTON FILL with text on it (pomodoro PAUSE).
 ge('black     on pinkLight (pause label)', contrast(COLORS.black, COLORS.pinkLight), 4.5);
 
+// tealDark is the footer verge: a band that exists purely to give the near-black
+// cat sprites something to read against. Its job IS contrast, so assert it.
+// The kaomoji sits on it as text; the sprites' darkest body colour is #252316,
+// which is decorative art and so held to the 3:1 non-text threshold.
+ge('black     on tealDark (footer kaomoji)', contrast(COLORS.black, COLORS.tealDark), 4.5);
+ge('critter body #252316 on tealDark',       contrast('#252316', COLORS.tealDark),    3);
+
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail ? 1 : 0);

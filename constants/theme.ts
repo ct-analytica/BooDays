@@ -46,12 +46,19 @@ export const COLORS: ColorScheme = {
   gold:         '#DACB80',
 };
 
-/** Per-section card borders. Kept distinct: real wayfinding on a long scroll. */
+/**
+ * Per-section card borders. Kept distinct: real wayfinding on a long scroll.
+ *
+ * These reference COLORS rather than repeating hexes. They used to be literals,
+ * and `pomodoro` was still '#BE7979' — the old pink, left behind when that slot
+ * was lightened for contrast. A palette the theme can drift away from is not a
+ * palette.
+ */
 export const SECTION_COLORS = {
-  time:     '#7B99C8',
-  pomodoro: '#BE7979',
-  schedule: '#76C379',
-  habits:   '#DACB80',
+  time:     COLORS.purpleLight,
+  pomodoro: COLORS.pink,
+  schedule: COLORS.teal,
+  habits:   COLORS.gold,
 } as const;
 
 /** Display face: title, section labels, the clock. No lowercase, no hinting. */

@@ -14,7 +14,7 @@ const PORT = Number(process.env.PORT || 8080);
 
 const app = express();
 
-// Cosmos terminates TLS and proxies to us over plain HTTP, so believe its headers.
+// The reverse proxy terminates TLS and forwards over plain HTTP, so trust its headers.
 app.set('trust proxy', true);
 app.disable('x-powered-by');
 
@@ -123,8 +123,13 @@ app.use(
  * browser tries to execute HTML as JavaScript. That is precisely what a client
  * holding a stale service-worker cache asks for after a redeploy, and it fails
  * silently. A 404 makes it loud.
+ *
+ * Deliberately an allowlist of real asset extensions, not "the path has a dot
+ * in it": a username route like /u/boo.hag would otherwise 404 instead of
+ * reaching the app.
  */
-const ASSET_LIKE = /\.[a-z0-9]{2,5}$/i;
+const ASSET_LIKE =
+  /\.(js|mjs|cjs|css|map|png|jpe?g|gif|svg|webp|avif|ico|json|webmanifest|txt|md|xml|wasm|woff2?|ttf|otf|eot|mp3|wav)$/i;
 
 app.get('*', (req, res) => {
   if (ASSET_LIKE.test(req.path)) {

@@ -5,7 +5,7 @@
  * This exists because a wrong cell size does not fail loudly — it ships as a
  * sprite that visibly jitters, which is how the lantern sheets nearly got in.
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -96,6 +96,42 @@ for (const e of entries) {
     .filter((i) => i < e.frames);
   if (blanks.length === 0) ok(`${e.name}: all ${e.frames} declared frames contain art`);
   else bad(`${e.name}: declared frames ${blanks.join(',')} are blank`);
+}
+
+/**
+ * Provenance. Every sheet that ships is third-party art, and the repository is
+ * public, so a sheet with no attribution is a licensing problem rather than a
+ * cosmetic one. This asserts the credits file and the directory cannot drift:
+ * art cannot be added without a line crediting it, and a credit cannot outlive
+ * the file it describes.
+ */
+console.log('\nprovenance — public/sprites/CREDITS.md covers exactly what ships');
+const creditsPath = join(root, 'public', 'sprites', 'CREDITS.md');
+let credits = '';
+try { credits = readFileSync(creditsPath, 'utf8'); ok('CREDITS.md exists'); }
+catch { bad('CREDITS.md is missing from public/sprites'); }
+
+if (credits) {
+  // A file is credited when it is named in a row that also links to a source.
+  const credited = new Set(
+    [...credits.matchAll(/`([\w.-]+\.png)`[^\n]*?https?:\/\//g)].map((m) => m[1])
+  );
+
+  for (const e of entries) {
+    const file = e.src.split('/').pop();
+    if (credited.has(file)) ok(`${e.name}: ${file} is credited with a source link`);
+    else bad(`${e.name}: ${file} has no credited source in CREDITS.md`);
+  }
+
+  // The other direction: nothing sitting in the directory uncredited, even if
+  // the manifest has forgotten about it.
+  const onDisk = readdirSync(join(root, 'public', 'sprites')).filter((f) => f.endsWith('.png'));
+  const uncredited = onDisk.filter((f) => !credited.has(f));
+  if (uncredited.length === 0) ok(`all ${onDisk.length} PNGs on disk are credited`);
+  else bad(`uncredited art in public/sprites: ${uncredited.join(', ')}`);
+
+  if (/MIT/.test(credits)) ok('CREDITS.md states how it relates to the MIT licence');
+  else bad('CREDITS.md does not mention the MIT licence it is carving art out of');
 }
 
 console.log(`\n${pass} passed, ${fail} failed\n`);

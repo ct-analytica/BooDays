@@ -26,11 +26,20 @@ eq('negative offset wraps',   initialFrame(-3, 35),  32);
 eq('zero frames is safe',     initialFrame(7, 0),    0);
 
 console.log('\nshouldAnimate — the decision, kept pure so it is testable');
-eq('plays when asked',       shouldAnimate({ reducedMotion: false, playing: true,  frames: 13, failed: false }), true);
-eq('reduced motion holds',   shouldAnimate({ reducedMotion: true,  playing: true,  frames: 13, failed: false }), false);
-eq('not playing',            shouldAnimate({ reducedMotion: false, playing: false, frames: 13, failed: false }), false);
-eq('single frame never animates', shouldAnimate({ reducedMotion: false, playing: true, frames: 1, failed: false }), false);
-eq('failed sheet never animates',  shouldAnimate({ reducedMotion: false, playing: true, frames: 13, failed: true }), false);
+const live = { reducedMotion: false, playing: true, frames: 13, failed: false, visible: true };
+eq('plays when asked',            shouldAnimate(live), true);
+eq('reduced motion holds',        shouldAnimate({ ...live, reducedMotion: true }),  false);
+eq('not playing',                 shouldAnimate({ ...live, playing: false }),      false);
+eq('single frame never animates', shouldAnimate({ ...live, frames: 1 }),           false);
+eq('failed sheet never animates', shouldAnimate({ ...live, failed: true }),        false);
+
+console.log('\n  …and stops while the page is hidden, so a backgrounded tab costs no battery');
+eq('hidden tab holds',            shouldAnimate({ ...live, visible: false }),      false);
+eq('hidden beats playing',        shouldAnimate({ ...live, visible: false, playing: true }), false);
+eq('visible again resumes',       shouldAnimate({ ...live, visible: true }),       true);
+// A caller that predates the visibility flag must not silently freeze: an
+// absent `visible` has to read as "assume visible", not as "hidden".
+eq('absent visible means visible', shouldAnimate({ reducedMotion: false, playing: true, frames: 13, failed: false }), true);
 
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail ? 1 : 0);

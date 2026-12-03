@@ -14,6 +14,8 @@ export function shouldAnimate(state: {
   playing: boolean;
   frames: number;
   failed: boolean;
+  /** Page Visibility state. Omitted means visible. */
+  visible?: boolean;
 }): boolean;
 
 export function initialFrame(offset: number, frames: number): number;

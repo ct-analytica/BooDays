@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Image, AccessibilityInfo } from 'react-native';
+import { View, Image, AccessibilityInfo, AppState } from 'react-native';
 import { SHEETS, SheetName } from '../constants/sprites';
 import { frameRect, shouldAnimate, initialFrame } from '../shared/spriteMath.js';
 
@@ -17,31 +17,78 @@ interface Props {
 }
 
 /**
- * Renders one frame of a sprite sheet by sliding the whole sheet behind a
- * window the size of a single cell.
+ * True while the page (or app) is in the foreground.
  *
- * Scaling is always integer, and the sheet is rendered with
- * `image-rendering: pixelated` (set globally in server/index.js), so pixels
- * stay hard-edged instead of being smoothed into mush.
+ * `AppState` is the one API that answers this on both targets: react-native-web
+ * implements it on top of the Page Visibility API, so this is a visibilitychange
+ * listener on the web and a real app-state listener on native, without the
+ * component having to know which it is.
+ *
+ * Defaults to visible and only ever moves off that in response to an event, so
+ * a platform that does not implement AppState leaves sprites animating rather
+ * than freezing them forever.
  */
-export const Sprite: React.FC<Props> = ({ name, scale = 2, fps, playing = true, frameIndex, offset = 0 }) => {
-  const sheet = SHEETS[name];
-  const [frame, setFrame] = useState(() => initialFrame(offset, SHEETS[name].frames));
-  const [failed, setFailed] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
+const usePageVisible = (): boolean => {
+  const [visible, setVisible] = useState(
+    () => AppState.currentState == null || AppState.currentState === 'active'
+  );
+
+  useEffect(() => {
+    const sub = AppState.addEventListener?.('change', (s) => setVisible(s === 'active'));
+    return () => sub?.remove?.();
+  }, []);
+
+  return visible;
+};
+
+/**
+ * True when the user has asked the system for less animation.
+ *
+ * Read at mount AND subscribed to, because this is a toggle people reach for
+ * mid-session — often precisely because something on screen is moving too much.
+ * A value read only at mount would ignore them until a reload.
+ */
+const useReducedMotion = (): boolean => {
+  const [reduced, setReduced] = useState(false);
   const mounted = useRef(true);
 
   useEffect(() => {
     mounted.current = true;
     AccessibilityInfo.isReduceMotionEnabled?.()
-      .then((v) => mounted.current && setReducedMotion(!!v))
+      .then((v) => mounted.current && setReduced(!!v))
       .catch(() => {});
-    return () => { mounted.current = false; };
+
+    const sub = AccessibilityInfo.addEventListener?.('reduceMotionChanged', (v: boolean) =>
+      setReduced(!!v)
+    );
+    return () => {
+      mounted.current = false;
+      sub?.remove?.();
+    };
   }, []);
+
+  return reduced;
+};
+
+/**
+ * Renders one frame of a sprite sheet by sliding the whole sheet behind a
+ * window the size of a single cell.
+ *
+ * Scaling is always integer, and the sheet is rendered with
+ * `image-rendering: pixelated` (set on the root element in server/index.js and
+ * utils/pixelRendering.ts), so pixels stay hard-edged instead of being smoothed
+ * into mush.
+ */
+export const Sprite: React.FC<Props> = ({ name, scale = 2, fps, playing = true, frameIndex, offset = 0 }) => {
+  const sheet = SHEETS[name];
+  const [frame, setFrame] = useState(() => initialFrame(offset, SHEETS[name].frames));
+  const [failed, setFailed] = useState(false);
+  const reducedMotion = useReducedMotion();
+  const visible = usePageVisible();
 
   const driven = typeof frameIndex === 'number';
   const animate = !driven && shouldAnimate({
-    reducedMotion, playing, frames: sheet.frames, failed,
+    reducedMotion, playing, frames: sheet.frames, failed, visible,
   });
 
   useEffect(() => {

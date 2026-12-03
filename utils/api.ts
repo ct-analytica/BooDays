@@ -31,7 +31,7 @@ const request = async <T>(path: string, init: RequestInit = {}): Promise<T> => {
       },
     });
   } catch {
-    // Offline, or the tailnet is down. Callers fall back to their local cache.
+    // Offline, or the VPN is down. Callers fall back to their local cache.
     throw new ApiError(0, 'network_unreachable');
   }
 
@@ -110,8 +110,6 @@ export const api = {
       method: 'PUT',
       body: body({ record }),
     }),
-
-  getSettings: () => request<{ tz: string }>('/settings'),
 
   // ─── push ──────────────────────────────────────────────────────────────────
 

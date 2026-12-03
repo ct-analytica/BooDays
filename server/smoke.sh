@@ -18,6 +18,18 @@ SUFFIX=$$   # keep usernames unique across runs
 PW_A=$(head -c 18 /dev/urandom | base64 | tr -d '/+=')
 PW_B=$(head -c 18 /dev/urandom | base64 | tr -d '/+=')
 
+# Hard dependencies. `field` below shells out to node, and without it every
+# JSON assertion quietly compares an empty string: 14 false failures on a
+# healthy instance, and a false PASS for any check that expects an empty value.
+# Fail loudly instead of reporting nonsense.
+for dep in curl node; do
+  command -v "$dep" >/dev/null 2>&1 || {
+    echo "smoke.sh needs '$dep' on PATH. Run it where node is available, e.g.:" >&2
+    echo "  docker compose exec boodays sh -c 'BASE=http://localhost:8080 SIGNUP_CODE=... sh /app/server/smoke.sh'" >&2
+    exit 2
+  }
+done
+
 A_JAR=$(mktemp); B_JAR=$(mktemp)
 trap 'rm -f "$A_JAR" "$B_JAR"' EXIT
 pass=0; fail=0

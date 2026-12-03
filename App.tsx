@@ -8,7 +8,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { ScheduleProvider } from './context/ScheduleContext';
 import { HabitProvider } from './context/HabitContext';
-import { ColorScheme, PIXEL_FONT, BODY_FONT, SECTION_COLORS } from './constants/theme';
+import { COLORS, ColorScheme, PIXEL_FONT, BODY_FONT, SECTION_COLORS } from './constants/theme';
 
 import { Clock }         from './components/Clock';
 import { PomodoroTimer } from './components/PomodoroTimer';
@@ -20,6 +20,16 @@ import { MoonPhase }     from './components/MoonPhase';
 import { LoginScreen }   from './components/LoginScreen';
 import { Sprite } from './components/Sprite';
 import { ensurePixelRendering } from './utils/pixelRendering';
+
+/**
+ * Injects the crisp-scaling rule at import time, before React renders anything.
+ *
+ * Called here rather than from inside a component: as a render-time side effect
+ * it ran on every render, and from an effect it would land one painted frame
+ * too late, which in the dev server means a visible flash of bilinear-smoothed
+ * sprites. Import time is before first paint and happens exactly once.
+ */
+ensurePixelRendering();
 
 // ─── shared sub-components ────────────────────────────────────────────────────
 
@@ -58,9 +68,20 @@ const createStyles = (c: ColorScheme) =>
     // section cards
     card:         { backgroundColor: c.bgCard, borderWidth: 3, padding: 16 },
     sectionLabel: { fontFamily: PIXEL_FONT, fontSize: 7, color: c.textMuted, letterSpacing: 3, textAlign: 'center', marginBottom: 4 },
-    // footer
-    footer: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', paddingVertical: 8 },
-    footerText: { fontFamily: BODY_FONT, fontSize: 13, color: c.purplePale },
+    /**
+     * Footer. The band is not decoration: the cat sprites are near-black forest
+     * animals (their dominant body colour is #252316) drawn for a light,
+     * daylit background. On the page background they sit at 1.01:1 — not dim,
+     * *invisible*. Standing them on a lit verge takes them to ~4:1.
+     */
+    footer: {
+      flexDirection: 'row', justifyContent: 'space-around', alignItems: 'flex-end',
+      backgroundColor: c.tealDark,
+      borderTopWidth: 2, borderTopColor: c.teal,
+      paddingTop: 6, paddingHorizontal: 12,
+      marginTop: 4,
+    },
+    footerText: { fontFamily: BODY_FONT, fontSize: 13, color: c.black, marginBottom: 4 },
   });
 
 // ─── inner app (needs theme + auth context) ──────────────────────────────────
@@ -184,8 +205,9 @@ const Gate: React.FC = () => {
 
 export default function App() {
   const [fontsLoaded] = useFonts({ PressStart2P_400Regular, PixelifySans_400Regular });
-  ensurePixelRendering();
-  if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: '#1a0a2e' }} />;
+  // COLORS.bg, not a literal: this placeholder is the first thing drawn, and a
+  // hard-coded hex here kept painting the pre-redesign purple for a beat.
+  if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: COLORS.bg }} />;
 
   return (
     <AuthProvider>

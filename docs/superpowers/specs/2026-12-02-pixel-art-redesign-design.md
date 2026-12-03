@@ -297,7 +297,7 @@ not rediscovered mid-build.
   `GET/PUT /api/settings` both survive serving `tz`, because `public/sw.js`
   serves a cached shell and an offline client on an old bundle would otherwise
   PUT into a 404.
-- **Smoke test stays at 34 checks.** The three palette assertions in
+- **Smoke test stays at ~34 checks.** The three palette assertions in
   `server/smoke.sh` are currently the only coverage of per-account isolation on
   the `settings` table (`isolation.test.mjs` does not touch settings). They are
   rewritten against `tz` rather than deleted.
@@ -306,7 +306,8 @@ not rediscovered mid-build.
 
 ## Verification
 
-- All 74 unit tests and the 34-check smoke test must still pass.
+- All unit tests and the smoke test must still pass.
+  (As built: 37 smoke checks and 152 unit assertions — see the plan's addendum.)
 - `tsc --noEmit` clean.
 - Container builds and boots; CI's three jobs green.
 - Visual check of every surface at phone width and desktop width.
