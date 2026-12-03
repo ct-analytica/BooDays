@@ -38,6 +38,7 @@ const createStyles = (c: ColorScheme) =>
     btn: { paddingHorizontal: 16, paddingVertical: 10, borderWidth: 3 },
     btnStart: { backgroundColor: c.purple, borderColor: c.purpleLight },
     btnPause: { backgroundColor: c.pinkLight, borderColor: c.pink },
+    btnPauseText: { color: c.black },
     btnReset: {
       paddingHorizontal: 16,
       paddingVertical: 10,

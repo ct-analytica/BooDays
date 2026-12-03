@@ -53,7 +53,7 @@ const createStyles = (c: ColorScheme) =>
     histDay: { paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: c.bgCardLight },
     histDate: { fontFamily: BODY_FONT, fontSize: 12, color: c.gold, marginBottom: 4 },
     histHabit: { fontFamily: BODY_FONT, fontSize: 11, color: c.text, paddingLeft: 8 },
-    histNone: { fontFamily: PIXEL_FONT, fontSize: 6, color: c.textMuted, paddingLeft: 8 },
+    histNone: { fontFamily: BODY_FONT, fontSize: 11, color: c.textMuted, paddingLeft: 8 },
   });
 
 // ─── history modal ────────────────────────────────────────────────────────────

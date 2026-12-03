@@ -54,9 +54,12 @@ const PWA_HEAD = `
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" href="/icon-192.png" />
     <style>
-      /* Pixel art must scale with hard edges. Without this every sprite is
-         bilinear-smoothed into mush the moment it is drawn above 1x. */
-      img, canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+      /* Pixel art must scale with hard edges. Set on the root because
+         image-rendering inherits, and react-native-web paints <Image> as a DIV
+         with background-image, so a rule targeting the img selector hits only
+         the hidden accessibility element and sprites stay bilinear-smoothed.
+         crisp-edges first as fallback, pixelated last so it wins. */
+      html { image-rendering: crisp-edges; image-rendering: pixelated; }
     </style>
     <script>
       if ('serviceWorker' in navigator) {

@@ -24,7 +24,7 @@ const createStyles = (c: ColorScheme) =>
     label: { fontFamily: BODY_FONT, fontSize: 12, color: c.textMuted, marginBottom: 6 },
     input: {
       backgroundColor: c.bgCardLight, borderWidth: 2, borderColor: c.border, color: c.white,
-      fontFamily: PIXEL_FONT, fontSize: 9, padding: 10,
+      fontFamily: BODY_FONT, fontSize: 13, padding: 10,
     },
     submit: {
       backgroundColor: c.purple, borderWidth: 2, borderColor: c.purpleLight,
@@ -35,8 +35,8 @@ const createStyles = (c: ColorScheme) =>
     toggleText: { fontFamily: BODY_FONT, fontSize: 11, color: c.purpleLight, letterSpacing: 0 },
 
     notice: { borderWidth: 2, borderColor: c.pink, backgroundColor: c.bgCardLight, padding: 10 },
-    noticeText: { fontFamily: BODY_FONT, fontSize: 11, color: c.pinkLight, lineHeight: 12 },
-    hint: { fontFamily: BODY_FONT, fontSize: 11, color: c.textMuted, textAlign: 'center', lineHeight: 12 },
+    noticeText: { fontFamily: BODY_FONT, fontSize: 11, color: c.pinkLight, lineHeight: 16 },
+    hint: { fontFamily: BODY_FONT, fontSize: 11, color: c.textMuted, textAlign: 'center', lineHeight: 16 },
   });
 
 const MESSAGES: Record<string, string> = {
@@ -92,9 +92,9 @@ export const LoginScreen: React.FC = () => {
         </View>
 
         <View style={styles.sprites}>
-          <Sprite name="ghosts" scale={3} fps={3} />
+          <Sprite name="ghosts" scale={2} fps={3} />
           <Sprite name="lanternPaper" scale={2} fps={6} />
-          <Sprite name="slimes" scale={3} fps={4} />
+          <Sprite name="slimes" scale={2} fps={4} />
         </View>
 
         {offline && (

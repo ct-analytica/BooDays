@@ -64,5 +64,16 @@ ge('purple  vs white', contrast(COLORS.purple, COLORS.white), 4.5);
 ge('bgCard  vs text',  contrast(COLORS.bgCard, COLORS.text),  4.5);
 ge('bg      vs text',  contrast(COLORS.bg, COLORS.text),      4.5);
 
+console.log('\ncontrast — foreground slots against the surfaces they sit on');
+// The background pairs above passed while the schedule TIMES sat at 3.95:1.
+// Foreground slots need checking too, or the suite gives false comfort.
+ge('pink      on bgCard (schedule times)', contrast(COLORS.pink, COLORS.bgCard), 4.5);
+ge('gold      on bgCard', contrast(COLORS.gold, COLORS.bgCard), 4.5);
+ge('teal      on bgCard', contrast(COLORS.teal, COLORS.bgCard), 4.5);
+ge('textMuted on bgCard', contrast(COLORS.textMuted, COLORS.bgCard), 4.5);
+ge('pinkLight on bgCard', contrast(COLORS.pinkLight, COLORS.bgCard), 4.5);
+// pinkLight is used as a BUTTON FILL with text on it (pomodoro PAUSE).
+ge('black     on pinkLight (pause label)', contrast(COLORS.black, COLORS.pinkLight), 4.5);
+
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail ? 1 : 0);

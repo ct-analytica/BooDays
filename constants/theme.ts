@@ -35,7 +35,7 @@ export const COLORS: ColorScheme = {
   purple:       '#535C89',
   purpleLight:  '#7B99C8',
   purplePale:   '#99D4E6',
-  pink:         '#BE7979',
+  pink:         '#F09884',
   pinkLight:    '#D8B1A1',
   teal:         '#76C379',
   tealDark:     '#508D76',

@@ -53,7 +53,7 @@ echo "--- two accounts ---"
 curl -s -c $A_JAR -X POST -H 'Content-Type: application/json' \
   -d "{\"username\":\"smokeA$SUFFIX\",\"password\":\"$PW_A\",\"code\":\"$CODE\"}" $BASE/api/auth/register >/dev/null
 curl -s -c $B_JAR -X POST -H 'Content-Type: application/json' \
-  -d "{\"username\":\"smokeB$SUFFIX\",\"password\":\"$PW_B\",\"code\":\"$CODE\"}" $BASE/api/auth/register >/dev/null
+  -d "{\"username\":\"smokeB$SUFFIX\",\"password\":\"$PW_B\",\"code\":\"$CODE\",\"tz\":\"Europe/London\"}" $BASE/api/auth/register >/dev/null
 ck "A is logged in" "$(curl -s -b $A_JAR $BASE/api/auth/me | field '.user.username')" "smokeA$SUFFIX"
 ck "unknown route → 404 when authenticated" "$(code -b $A_JAR $BASE/api/nope)" "404"
 
@@ -79,7 +79,9 @@ ck "B never sees A's marker"   "$(curl -s -b $B_JAR $BASE/api/schedule | grep -c
 # The theme toggle is gone, but sw.js serves a cached shell: a phone that has
 # not reloaded still PUTs a palette from the old bundle. That must not 404.
 ck "A tz is set"                 "$(curl -s -b $A_JAR $BASE/api/settings | field '.tz')" "America/New_York"
-ck "B tz is its own"             "$(curl -s -b $B_JAR $BASE/api/settings | field '.tz')" "America/New_York"
+# B registers in a different zone on purpose: asserting the default would pass
+# even if the server handed B account A's settings row.
+ck "B tz is its own"             "$(curl -s -b $B_JAR $BASE/api/settings | field '.tz')" "Europe/London"
 ck "stale palette PUT tolerated" "$(code -b $A_JAR -X PUT -H 'Content-Type: application/json' -d '{"palette":"october"}' $BASE/api/settings)" "200"
 
 echo "--- push registration ---"

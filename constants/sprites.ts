@@ -35,7 +35,7 @@ export const SHEETS = {
   crittersB:    { src: '/sprites/critters-b.png',    cellW: 18, cellH: 12,  cols: 4,  rows: 1, frames: 4,  fps: 6 },
   scarecrow:    { src: '/sprites/scarecrow.png',     cellW: 28, cellH: 49,  cols: 5,  rows: 2, frames: 10, fps: 5 },
   pumpkinSmall: { src: '/sprites/pumpkin-small.png', cellW: 28, cellH: 30,  cols: 4,  rows: 1, frames: 4,  fps: 5 },
-  ghosts:       { src: '/sprites/ghosts.png',        cellW: 16, cellH: 16,  cols: 4,  rows: 4, frames: 16, fps: 4 },
+  ghosts:       { src: '/sprites/ghosts.png',        cellW: 16, cellH: 16,  cols: 4,  rows: 4, frames: 10, fps: 4 },
   slimes:       { src: '/sprites/slimes.png',        cellW: 16, cellH: 16,  cols: 4,  rows: 4, frames: 10, fps: 5 },
   pumpkins:     { src: '/sprites/pumpkins.png',      cellW: 16, cellH: 16,  cols: 4,  rows: 4, frames: 10, fps: 5 },
 } as const satisfies Record<string, Sheet>;

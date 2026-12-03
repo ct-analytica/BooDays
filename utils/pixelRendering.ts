@@ -14,7 +14,10 @@ export const ensurePixelRendering = (): void => {
 
   const style = document.createElement('style');
   style.id = 'boodays-pixel-rendering';
+  // Must match server/index.js. Set on the root: image-rendering inherits, and
+  // react-native-web paints <Image> as a DIV with background-image, so a rule
+  // targeting `img` styles only the hidden accessibility element.
   style.textContent =
-    'img, canvas { image-rendering: pixelated; image-rendering: crisp-edges; }';
+    'html { image-rendering: crisp-edges; image-rendering: pixelated; }';
   document.head.appendChild(style);
 };
