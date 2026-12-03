@@ -53,6 +53,11 @@ const PWA_HEAD = `
     <meta name="apple-mobile-web-app-title" content="BOO DAYS" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" href="/icon-192.png" />
+    <style>
+      /* Pixel art must scale with hard edges. Without this every sprite is
+         bilinear-smoothed into mush the moment it is drawn above 1x. */
+      img, canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+    </style>
     <script>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
@@ -96,6 +101,11 @@ app.use(
       // push handler. Hashed Metro bundles are safe to cache hard.
       if (filePath.endsWith('sw.js')) {
         res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      } else if (filePath.includes('/sprites/')) {
+        // Sprite sheets keep stable filenames, so `immutable` would pin the
+        // first version an installed PWA ever saw and redrawn art would never
+        // reach the device. Revalidate instead.
+        res.setHeader('Cache-Control', 'no-cache');
       } else if (/\.(js|css|png|jpg|svg|woff2?|ttf)$/.test(filePath)) {
         res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
       }

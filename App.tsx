@@ -19,6 +19,7 @@ import { DayProgress }   from './components/DayProgress';
 import { MoonPhase }     from './components/MoonPhase';
 import { LoginScreen }   from './components/LoginScreen';
 import { Ghost, Cat, Mushroom } from './components/PixelSprites';
+import { ensurePixelRendering } from './utils/pixelRendering';
 
 // ─── shared sub-components ────────────────────────────────────────────────────
 
@@ -183,6 +184,7 @@ const Gate: React.FC = () => {
 
 export default function App() {
   const [fontsLoaded] = useFonts({ PressStart2P_400Regular, PixelifySans_400Regular });
+  ensurePixelRendering();
   if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: '#1a0a2e' }} />;
 
   return (
