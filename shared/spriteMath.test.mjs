@@ -1,5 +1,5 @@
 /** Sprite frame geometry: node shared/spriteMath.test.mjs */
-import { frameRect, shouldAnimate } from './spriteMath.js';
+import { frameRect, shouldAnimate, initialFrame } from './spriteMath.js';
 
 let pass = 0, fail = 0;
 const eq = (label, a, b) => {
@@ -17,6 +17,13 @@ eq('lantern, 7 cols, row 5',       frameRect(34, 7, 32, 51), { x: -192, y: -204 
 console.log('\nout-of-range wraps rather than throwing');
 eq('one past the end wraps to 0',  frameRect(32, 8, 64, 64, 32), { x: 0, y: 0 });
 eq('negative wraps',               frameRect(-1, 8, 64, 64, 32), { x: -448, y: -192 });
+
+console.log('\ninitialFrame — lets identical sprites start out of phase');
+eq('no offset starts at 0',   initialFrame(0, 35),   0);
+eq('offset within range',     initialFrame(7, 35),   7);
+eq('offset wraps',            initialFrame(40, 35),  5);
+eq('negative offset wraps',   initialFrame(-3, 35),  32);
+eq('zero frames is safe',     initialFrame(7, 0),    0);
 
 console.log('\nshouldAnimate — the decision, kept pure so it is testable');
 eq('plays when asked',       shouldAnimate({ reducedMotion: false, playing: true,  frames: 13, failed: false }), true);

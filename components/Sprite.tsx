@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Image, AccessibilityInfo } from 'react-native';
 import { SHEETS, SheetName } from '../constants/sprites';
-import { frameRect, shouldAnimate } from '../shared/spriteMath.js';
+import { frameRect, shouldAnimate, initialFrame } from '../shared/spriteMath.js';
 
 interface Props {
   name: SheetName;
@@ -12,6 +12,8 @@ interface Props {
   playing?: boolean;
   /** Drives the frame externally; when set, no timer runs. */
   frameIndex?: number;
+  /** Starting frame, so two copies of one sheet do not pulse in lockstep. */
+  offset?: number;
 }
 
 /**
@@ -22,9 +24,9 @@ interface Props {
  * `image-rendering: pixelated` (set globally in server/index.js), so pixels
  * stay hard-edged instead of being smoothed into mush.
  */
-export const Sprite: React.FC<Props> = ({ name, scale = 2, fps, playing = true, frameIndex }) => {
+export const Sprite: React.FC<Props> = ({ name, scale = 2, fps, playing = true, frameIndex, offset = 0 }) => {
   const sheet = SHEETS[name];
-  const [frame, setFrame] = useState(0);
+  const [frame, setFrame] = useState(() => initialFrame(offset, SHEETS[name].frames));
   const [failed, setFailed] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const mounted = useRef(true);

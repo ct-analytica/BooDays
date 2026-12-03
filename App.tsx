@@ -82,7 +82,7 @@ const Inner: React.FC = () => {
             <Text style={styles.appTitle}>BOO</Text>
             <Text style={styles.appSub}>DAYS</Text>
           </View>
-          <Sprite name="lanternHouse" scale={2} fps={6} />
+          <Sprite name="lanternHouse" scale={2} fps={6} offset={12} />
         </View>
 
         {/* Sprite row */}

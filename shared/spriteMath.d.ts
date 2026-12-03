@@ -15,3 +15,5 @@ export function shouldAnimate(state: {
   frames: number;
   failed: boolean;
 }): boolean;
+
+export function initialFrame(offset: number, frames: number): number;

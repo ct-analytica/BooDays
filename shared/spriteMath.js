@@ -35,3 +35,15 @@ export const frameRect = (frame, cols, cellW, cellH, total) => {
  */
 export const shouldAnimate = ({ reducedMotion, playing, frames, failed }) =>
   !reducedMotion && !!playing && !failed && frames > 1;
+
+/**
+ * Starting frame for a sprite, so two copies of the same sheet can run out of
+ * phase. Without this, identical sprites placed side by side pulse in perfect
+ * sync, which reads as mechanical rather than alive.
+ *
+ * @param {number} offset  desired starting frame; wraps into range
+ * @param {number} frames  total frames in the sheet
+ * @returns {number}
+ */
+export const initialFrame = (offset, frames) =>
+  frames > 0 ? ((offset % frames) + frames) % frames : 0;
