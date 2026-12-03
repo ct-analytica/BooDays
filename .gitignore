@@ -59,3 +59,6 @@ public/apple-touch-icon.png
 
 # Claude Code local overrides (machine-specific, not for sharing)
 .claude/settings.local.json
+
+# raw source art, kept locally; only processed sheets go in public/sprites/
+art/source/
