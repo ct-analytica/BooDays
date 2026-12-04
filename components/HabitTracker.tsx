@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { useHabits } from '../context/HabitContext';
-import { ColorScheme, PIXEL_FONT } from '../constants/theme';
+import { ColorScheme, PIXEL_FONT, BODY_FONT } from '../constants/theme';
 import { confirmDestructive } from '../utils/confirm';
 import { DailyRecord } from '../types';
 
@@ -19,17 +19,17 @@ const createStyles = (c: ColorScheme) =>
     habitRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: c.bgCardLight },
     checkbox: { width: 14, height: 14, borderWidth: 2, borderColor: c.border, marginRight: 10, alignItems: 'center', justifyContent: 'center' },
     checkboxDone: { backgroundColor: c.teal, borderColor: c.teal },
-    checkmark: { fontFamily: PIXEL_FONT, fontSize: 7, color: c.black },
-    habitName: { fontFamily: PIXEL_FONT, fontSize: 7, color: c.text, flex: 1 },
+    checkmark: { fontFamily: BODY_FONT, fontSize: 12, color: c.black },
+    habitName: { fontFamily: BODY_FONT, fontSize: 12, color: c.text, flex: 1 },
     habitNameDone: { color: c.textMuted },
     // action buttons
     btnRow: { flexDirection: 'row', gap: 8, marginTop: 14, flexWrap: 'wrap', justifyContent: 'center' },
     btn: { paddingHorizontal: 10, paddingVertical: 8, borderWidth: 2, borderColor: c.border, backgroundColor: c.bgCard },
-    btnText: { fontFamily: PIXEL_FONT, fontSize: 6, color: c.text },
+    btnText: { fontFamily: BODY_FONT, fontSize: 11, color: c.text },
     btnAccent: { borderColor: c.teal },
     btnAccentText: { color: c.teal },
-    noFocus: { fontFamily: PIXEL_FONT, fontSize: 7, color: c.textMuted, textAlign: 'center', paddingVertical: 12 },
-    summary: { fontFamily: PIXEL_FONT, fontSize: 7, color: c.gold, textAlign: 'center', marginBottom: 10 },
+    noFocus: { fontFamily: BODY_FONT, fontSize: 12, color: c.textMuted, textAlign: 'center', paddingVertical: 12 },
+    summary: { fontFamily: BODY_FONT, fontSize: 12, color: c.gold, textAlign: 'center', marginBottom: 10 },
     // modal shared
     overlay: { flex: 1, backgroundColor: 'rgba(10,0,21,0.88)', justifyContent: 'flex-end' },
     modalBox: { backgroundColor: c.bgCard, borderTopWidth: 3, borderLeftWidth: 3, borderRightWidth: 3, borderColor: c.border, padding: 20, paddingBottom: 36, maxHeight: '85%' },
@@ -39,21 +39,21 @@ const createStyles = (c: ColorScheme) =>
     selectRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: c.bgCardLight },
     selectCheck: { width: 14, height: 14, borderWidth: 2, borderColor: c.border, marginRight: 10, alignItems: 'center', justifyContent: 'center' },
     selectCheckOn: { backgroundColor: c.purple, borderColor: c.purpleLight },
-    selectLabel: { fontFamily: PIXEL_FONT, fontSize: 7, color: c.text, flex: 1 },
+    selectLabel: { fontFamily: BODY_FONT, fontSize: 12, color: c.text, flex: 1 },
     // pool modal
     poolRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: c.bgCardLight },
-    poolName: { fontFamily: PIXEL_FONT, fontSize: 7, color: c.text, flex: 1 },
+    poolName: { fontFamily: BODY_FONT, fontSize: 12, color: c.text, flex: 1 },
     poolDel: { fontSize: 14, color: c.pink, padding: 4 },
-    input: { backgroundColor: c.bgCardLight, borderWidth: 2, borderColor: c.border, color: c.white, fontFamily: PIXEL_FONT, fontSize: 9, padding: 10, marginTop: 12 },
+    input: { backgroundColor: c.bgCardLight, borderWidth: 2, borderColor: c.border, color: c.white, fontFamily: BODY_FONT, fontSize: 13, padding: 10, marginTop: 12 },
     saveBtn: { backgroundColor: c.purple, borderWidth: 2, borderColor: c.purpleLight, paddingVertical: 12, alignItems: 'center', marginTop: 12 },
-    saveBtnText: { fontFamily: PIXEL_FONT, fontSize: 8, color: c.white },
+    saveBtnText: { fontFamily: BODY_FONT, fontSize: 13, color: c.white },
     doneBtn: { backgroundColor: c.bgCardLight, borderWidth: 2, borderColor: c.border, paddingVertical: 12, alignItems: 'center', marginTop: 8 },
-    doneBtnText: { fontFamily: PIXEL_FONT, fontSize: 8, color: c.text },
+    doneBtnText: { fontFamily: BODY_FONT, fontSize: 13, color: c.text },
     // history
     histDay: { paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: c.bgCardLight },
-    histDate: { fontFamily: PIXEL_FONT, fontSize: 7, color: c.gold, marginBottom: 4 },
-    histHabit: { fontFamily: PIXEL_FONT, fontSize: 6, color: c.text, paddingLeft: 8 },
-    histNone: { fontFamily: PIXEL_FONT, fontSize: 6, color: c.textMuted, paddingLeft: 8 },
+    histDate: { fontFamily: BODY_FONT, fontSize: 12, color: c.gold, marginBottom: 4 },
+    histHabit: { fontFamily: BODY_FONT, fontSize: 11, color: c.text, paddingLeft: 8 },
+    histNone: { fontFamily: BODY_FONT, fontSize: 11, color: c.textMuted, paddingLeft: 8 },
   });
 
 // ─── history modal ────────────────────────────────────────────────────────────

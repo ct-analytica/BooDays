@@ -62,3 +62,6 @@ public/apple-touch-icon.png
 
 # raw source art, kept locally; only processed sheets go in public/sprites/
 art/source/
+
+# superpowers execution scratch (ledger, briefs, review packages)
+.superpowers/

@@ -1,6 +1,6 @@
 /* BOO DAYS service worker — push delivery and an offline app shell. */
 
-const CACHE = 'boodays-v1';
+const CACHE = 'boodays-v2';
 const SHELL = '/';
 
 // ─── lifecycle ───────────────────────────────────────────────────────────────

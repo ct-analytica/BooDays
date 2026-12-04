@@ -2,12 +2,13 @@ import React, { useMemo } from 'react';
 import { ScrollView, View, Text, TouchableOpacity, StyleSheet, SafeAreaView } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts, PressStart2P_400Regular } from '@expo-google-fonts/press-start-2p';
+import { PixelifySans_400Regular } from '@expo-google-fonts/pixelify-sans';
 
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { ScheduleProvider } from './context/ScheduleContext';
 import { HabitProvider } from './context/HabitContext';
-import { ColorScheme, PALETTE_LABELS, PIXEL_FONT } from './constants/theme';
+import { COLORS, ColorScheme, PIXEL_FONT, BODY_FONT, SECTION_COLORS } from './constants/theme';
 
 import { Clock }         from './components/Clock';
 import { PomodoroTimer } from './components/PomodoroTimer';
@@ -17,7 +18,18 @@ import { UpNext }        from './components/UpNext';
 import { DayProgress }   from './components/DayProgress';
 import { MoonPhase }     from './components/MoonPhase';
 import { LoginScreen }   from './components/LoginScreen';
-import { Ghost, Cat, Mushroom } from './components/PixelSprites';
+import { Sprite } from './components/Sprite';
+import { ensurePixelRendering } from './utils/pixelRendering';
+
+/**
+ * Injects the crisp-scaling rule at import time, before React renders anything.
+ *
+ * Called here rather than from inside a component: as a render-time side effect
+ * it ran on every render, and from an effect it would land one painted frame
+ * too late, which in the dev server means a visible flash of bilinear-smoothed
+ * sprites. Import time is before first paint and happens exactly once.
+ */
+ensurePixelRendering();
 
 // ─── shared sub-components ────────────────────────────────────────────────────
 
@@ -45,12 +57,10 @@ const createStyles = (c: ColorScheme) =>
     },
     appSub: { fontFamily: PIXEL_FONT, fontSize: 10, color: c.purpleLight, letterSpacing: 6, marginTop: 4 },
     spritesRow: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'flex-end', paddingVertical: 4 },
-    // account + palette row
+    // account row
     controlRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-    pill: { borderWidth: 2, borderColor: c.border, backgroundColor: c.bgCard, paddingHorizontal: 12, paddingVertical: 7 },
-    paletteBtnText: { fontFamily: PIXEL_FONT, fontSize: 7, color: c.gold, letterSpacing: 1 },
-    userText: { fontFamily: PIXEL_FONT, fontSize: 6, color: c.textMuted, letterSpacing: 1 },
-    signOutText: { fontFamily: PIXEL_FONT, fontSize: 6, color: c.purpleLight, letterSpacing: 1 },
+    userText: { fontFamily: BODY_FONT, fontSize: 11, color: c.textMuted, letterSpacing: 0 },
+    signOutText: { fontFamily: BODY_FONT, fontSize: 11, color: c.purpleLight, letterSpacing: 0 },
     // info row (moon + progress)
     infoCard: { backgroundColor: c.bgCard, borderWidth: 3, borderColor: c.borderAccent, padding: 12, gap: 10 },
     infoRow:  { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
@@ -58,15 +68,26 @@ const createStyles = (c: ColorScheme) =>
     // section cards
     card:         { backgroundColor: c.bgCard, borderWidth: 3, padding: 16 },
     sectionLabel: { fontFamily: PIXEL_FONT, fontSize: 7, color: c.textMuted, letterSpacing: 3, textAlign: 'center', marginBottom: 4 },
-    // footer
-    footer: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', paddingVertical: 8 },
-    footerText: { fontFamily: PIXEL_FONT, fontSize: 8, color: c.purplePale },
+    /**
+     * Footer. The band is not decoration: the cat sprites are near-black forest
+     * animals (their dominant body colour is #252316) drawn for a light,
+     * daylit background. On the page background they sit at 1.01:1 — not dim,
+     * *invisible*. Standing them on a lit verge takes them to ~4:1.
+     */
+    footer: {
+      flexDirection: 'row', justifyContent: 'space-around', alignItems: 'flex-end',
+      backgroundColor: c.tealDark,
+      borderTopWidth: 2, borderTopColor: c.teal,
+      paddingTop: 6, paddingHorizontal: 12,
+      marginTop: 4,
+    },
+    footerText: { fontFamily: BODY_FONT, fontSize: 13, color: c.black, marginBottom: 4 },
   });
 
 // ─── inner app (needs theme + auth context) ──────────────────────────────────
 
 const Inner: React.FC = () => {
-  const { colors, palette, togglePalette } = useTheme();
+  const { colors } = useTheme();
   const { user, logout } = useAuth();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
@@ -77,29 +98,26 @@ const Inner: React.FC = () => {
 
         {/* ── Header ── */}
         <View style={styles.header}>
-          <Ghost pixelSize={5} />
+          <Sprite name="lanternHouse" scale={2} fps={6} />
           <View style={styles.headerCenter}>
             <Text style={styles.appTitle}>BOO</Text>
             <Text style={styles.appSub}>DAYS</Text>
           </View>
-          <Cat pixelSize={5} />
+          <Sprite name="lanternHouse" scale={2} fps={6} offset={12} />
         </View>
 
         {/* Sprite row */}
         <View style={styles.spritesRow}>
-          <Ghost pixelSize={3} />
-          <Mushroom pixelSize={4} />
-          <Ghost pixelSize={3} />
-          <Mushroom pixelSize={4} />
-          <Ghost pixelSize={3} />
+          <Sprite name="ghosts" scale={2} fps={3} />
+          <Sprite name="pumpkins" scale={2} playing={false} frameIndex={0} />
+          <Sprite name="scarecrow" scale={2} fps={4} />
+          <Sprite name="pumpkins" scale={2} playing={false} frameIndex={5} />
+          <Sprite name="slimes" scale={2} fps={4} />
         </View>
 
-        {/* Account + palette */}
+        {/* Account */}
         <View style={styles.controlRow}>
           <Text style={styles.userText}>{user?.username.toUpperCase()}</Text>
-          <TouchableOpacity style={styles.pill} onPress={togglePalette}>
-            <Text style={styles.paletteBtnText}>{PALETTE_LABELS[palette]}</Text>
-          </TouchableOpacity>
           <TouchableOpacity onPress={logout}>
             <Text style={styles.signOutText}>SIGN OUT</Text>
           </TouchableOpacity>
@@ -123,7 +141,7 @@ const Inner: React.FC = () => {
         <PixelDivider color={colors.border} />
 
         {/* ── Clock ── */}
-        <View style={[styles.card, { borderColor: colors.purpleLight }]}>
+        <View style={[styles.card, { borderColor: SECTION_COLORS.time }]}>
           <Text style={styles.sectionLabel}>* TIME *</Text>
           <Clock />
         </View>
@@ -131,7 +149,7 @@ const Inner: React.FC = () => {
         <PixelDivider color={colors.border} />
 
         {/* ── Pomodoro ── */}
-        <View style={[styles.card, { borderColor: colors.pink }]}>
+        <View style={[styles.card, { borderColor: SECTION_COLORS.pomodoro }]}>
           <Text style={styles.sectionLabel}>* POMODORO *</Text>
           <PomodoroTimer />
         </View>
@@ -139,22 +157,22 @@ const Inner: React.FC = () => {
         <PixelDivider color={colors.border} />
 
         {/* ── Schedule ── */}
-        <View style={[styles.card, { borderColor: colors.teal }]}>
+        <View style={[styles.card, { borderColor: SECTION_COLORS.schedule }]}>
           <Itinerary />
         </View>
 
         <PixelDivider color={colors.border} />
 
         {/* ── Habit tracker ── */}
-        <View style={[styles.card, { borderColor: colors.gold }]}>
+        <View style={[styles.card, { borderColor: SECTION_COLORS.habits }]}>
           <HabitTracker />
         </View>
 
         {/* Footer */}
         <View style={styles.footer}>
-          <Ghost pixelSize={3} />
+          <Sprite name="crittersA" scale={2} fps={5} />
           <Text style={styles.footerText}>( ˶ˆ꒳ˆ˵ )</Text>
-          <Mushroom pixelSize={3} />
+          <Sprite name="crittersB" scale={2} fps={5} />
         </View>
 
       </ScrollView>
@@ -186,8 +204,10 @@ const Gate: React.FC = () => {
 // ─── root ─────────────────────────────────────────────────────────────────────
 
 export default function App() {
-  const [fontsLoaded] = useFonts({ PressStart2P_400Regular });
-  if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: '#1a0a2e' }} />;
+  const [fontsLoaded] = useFonts({ PressStart2P_400Regular, PixelifySans_400Regular });
+  // COLORS.bg, not a literal: this placeholder is the first thing drawn, and a
+  // hard-coded hex here kept painting the pre-redesign purple for a beat.
+  if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: COLORS.bg }} />;
 
   return (
     <AuthProvider>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
-import { ColorScheme, PIXEL_FONT } from '../constants/theme';
+import { ColorScheme, PIXEL_FONT, BODY_FONT } from '../constants/theme';
 
 const WORK_SECS = 25 * 60;
 const BREAK_SECS = 5 * 60;
@@ -38,6 +38,7 @@ const createStyles = (c: ColorScheme) =>
     btn: { paddingHorizontal: 16, paddingVertical: 10, borderWidth: 3 },
     btnStart: { backgroundColor: c.purple, borderColor: c.purpleLight },
     btnPause: { backgroundColor: c.pinkLight, borderColor: c.pink },
+    btnPauseText: { color: c.black },
     btnReset: {
       paddingHorizontal: 16,
       paddingVertical: 10,
@@ -45,7 +46,7 @@ const createStyles = (c: ColorScheme) =>
       backgroundColor: c.bgCard,
       borderColor: c.border,
     },
-    btnText: { fontFamily: PIXEL_FONT, fontSize: 8, color: c.white },
+    btnText: { fontFamily: BODY_FONT, fontSize: 13, color: c.white },
   });
 
 export const PomodoroTimer: React.FC = () => {

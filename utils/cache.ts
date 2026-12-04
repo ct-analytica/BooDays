@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /**
  * Local read-through cache so the app still renders when the server is out of
- * reach (off the tailnet, Cosmos rebooting). The server is always the source of
+ * reach (off the VPN, the host rebooting). The server is always the source of
  * truth — this is only ever used to paint something while a fetch is in flight
  * or has failed.
  *

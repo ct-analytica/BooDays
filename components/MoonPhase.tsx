@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
 import { useTheme } from '../context/ThemeContext';
-import { ColorScheme, PIXEL_FONT } from '../constants/theme';
+import { ColorScheme, PIXEL_FONT, BODY_FONT } from '../constants/theme';
 import { getMoonPhaseIndex, MOON_PHASE_NAMES } from '../utils/dateUtils';
 
 // 8×8 pixel art for each moon phase.
@@ -58,7 +58,7 @@ const MoonSprite: React.FC<{ phase: number; px: number; litColor: string; darkCo
 const createStyles = (c: ColorScheme) =>
   StyleSheet.create({
     container: { alignItems: 'center', gap: 4 },
-    name: { fontFamily: PIXEL_FONT, fontSize: 5, color: c.textMuted, letterSpacing: 1 },
+    name: { fontFamily: BODY_FONT, fontSize: 11, color: c.textMuted, letterSpacing: 0 },
   });
 
 export const MoonPhase: React.FC = () => {

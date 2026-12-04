@@ -14,7 +14,7 @@ const PORT = Number(process.env.PORT || 8080);
 
 const app = express();
 
-// Cosmos terminates TLS and proxies to us over plain HTTP, so believe its headers.
+// The reverse proxy terminates TLS and forwards over plain HTTP, so trust its headers.
 app.set('trust proxy', true);
 app.disable('x-powered-by');
 
@@ -53,6 +53,14 @@ const PWA_HEAD = `
     <meta name="apple-mobile-web-app-title" content="BOO DAYS" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" href="/icon-192.png" />
+    <style>
+      /* Pixel art must scale with hard edges. Set on the root because
+         image-rendering inherits, and react-native-web paints <Image> as a DIV
+         with background-image, so a rule targeting the img selector hits only
+         the hidden accessibility element and sprites stay bilinear-smoothed.
+         crisp-edges first as fallback, pixelated last so it wins. */
+      html { image-rendering: crisp-edges; image-rendering: pixelated; }
+    </style>
     <script>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
@@ -96,6 +104,11 @@ app.use(
       // push handler. Hashed Metro bundles are safe to cache hard.
       if (filePath.endsWith('sw.js')) {
         res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      } else if (filePath.includes('/sprites/')) {
+        // Sprite sheets keep stable filenames, so `immutable` would pin the
+        // first version an installed PWA ever saw and redrawn art would never
+        // reach the device. Revalidate instead.
+        res.setHeader('Cache-Control', 'no-cache');
       } else if (/\.(js|css|png|jpg|svg|woff2?|ttf)$/.test(filePath)) {
         res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
       }
@@ -103,8 +116,25 @@ app.use(
   })
 );
 
-// SPA fallback — this app has no server-side routes, so everything else is the shell.
-app.get('*', (_req, res) => {
+/**
+ * SPA fallback — this app has no server-side routes, so everything else is the
+ * shell. Asset-shaped paths are excluded deliberately: without this, a request
+ * for a bundle that no longer exists returns index.html with a 200, and the
+ * browser tries to execute HTML as JavaScript. That is precisely what a client
+ * holding a stale service-worker cache asks for after a redeploy, and it fails
+ * silently. A 404 makes it loud.
+ *
+ * Deliberately an allowlist of real asset extensions, not "the path has a dot
+ * in it": a username route like /u/boo.hag would otherwise 404 instead of
+ * reaching the app.
+ */
+const ASSET_LIKE =
+  /\.(js|mjs|cjs|css|map|png|jpe?g|gif|svg|webp|avif|ico|json|webmanifest|txt|md|xml|wasm|woff2?|ttf|otf|eot|mp3|wav)$/i;
+
+app.get('*', (req, res) => {
+  if (ASSET_LIKE.test(req.path)) {
+    return res.status(404).type('txt').send('Not found');
+  }
   res.setHeader('Cache-Control', 'no-cache');
   res.type('html').send(INDEX_HTML);
 });

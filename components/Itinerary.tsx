@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { useSchedule } from '../context/ScheduleContext';
-import { ColorScheme, PIXEL_FONT } from '../constants/theme';
+import { ColorScheme, PIXEL_FONT, BODY_FONT } from '../constants/theme';
 import { Entry } from '../types';
 import { confirmDestructive } from '../utils/confirm';
 
@@ -15,35 +15,35 @@ const createStyles = (c: ColorScheme) =>
     // day tabs
     tabs: { flexDirection: 'row', marginBottom: 12, borderWidth: 2, borderColor: c.border },
     tab: { flex: 1, paddingVertical: 8, alignItems: 'center', backgroundColor: c.bgCard },
-    tabActive: { backgroundColor: c.border },
-    tabText: { fontFamily: PIXEL_FONT, fontSize: 6, color: c.textMuted },
+    tabActive: { backgroundColor: c.purple },
+    tabText: { fontFamily: BODY_FONT, fontSize: 11, color: c.textMuted },
     tabTextActive: { color: c.white },
     tabDot: { width: 5, height: 5, backgroundColor: c.gold, position: 'absolute', top: 3, right: 8 },
     // notification banner
     banner: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.bgCardLight, borderWidth: 1, borderColor: c.border, padding: 8, marginBottom: 10, gap: 8 },
-    bannerText: { fontFamily: PIXEL_FONT, fontSize: 6, color: c.textMuted, flex: 1 },
-    bannerBtn: { backgroundColor: c.border, paddingHorizontal: 8, paddingVertical: 4 },
-    bannerBtnText: { fontFamily: PIXEL_FONT, fontSize: 6, color: c.white },
+    bannerText: { fontFamily: BODY_FONT, fontSize: 11, color: c.textMuted, flex: 1 },
+    bannerBtn: { backgroundColor: c.purple, paddingHorizontal: 8, paddingVertical: 4 },
+    bannerBtnText: { fontFamily: BODY_FONT, fontSize: 11, color: c.white },
     // entries
     row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: c.bgCardLight },
-    rowTime: { fontFamily: PIXEL_FONT, fontSize: 8, color: c.pink, width: 50 },
-    rowLabel: { fontFamily: PIXEL_FONT, fontSize: 7, color: c.text, flex: 1, marginHorizontal: 8 },
+    rowTime: { fontFamily: BODY_FONT, fontSize: 13, color: c.pink, width: 50 },
+    rowLabel: { fontFamily: BODY_FONT, fontSize: 12, color: c.text, flex: 1, marginHorizontal: 8 },
     rowActions: { flexDirection: 'row', gap: 8 },
     editText: { fontSize: 14, color: c.purpleLight },
     deleteText: { fontSize: 14, color: c.pink },
     addBtn: { marginTop: 14, alignSelf: 'center', paddingHorizontal: 14, paddingVertical: 10, borderWidth: 2, borderColor: c.teal, backgroundColor: c.bgCard },
-    addBtnText: { fontFamily: PIXEL_FONT, fontSize: 8, color: c.teal },
+    addBtnText: { fontFamily: BODY_FONT, fontSize: 13, color: c.teal },
     // modal
     overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(10,0,21,0.85)' },
     modalBox: { backgroundColor: c.bgCard, borderTopWidth: 3, borderLeftWidth: 3, borderRightWidth: 3, borderColor: c.border, padding: 20, paddingBottom: 36 },
     modalTitle: { fontFamily: PIXEL_FONT, fontSize: 9, color: c.white, marginBottom: 20, textAlign: 'center', letterSpacing: 2 },
-    inputLabel: { fontFamily: PIXEL_FONT, fontSize: 7, color: c.textMuted, marginBottom: 6 },
-    input: { backgroundColor: c.bgCardLight, borderWidth: 2, borderColor: c.border, color: c.white, fontFamily: PIXEL_FONT, fontSize: 9, padding: 10, marginBottom: 16 },
+    inputLabel: { fontFamily: BODY_FONT, fontSize: 12, color: c.textMuted, marginBottom: 6 },
+    input: { backgroundColor: c.bgCardLight, borderWidth: 2, borderColor: c.border, color: c.white, fontFamily: BODY_FONT, fontSize: 13, padding: 10, marginBottom: 16 },
     modalBtns: { flexDirection: 'row', gap: 12, marginTop: 4 },
     saveBtn: { flex: 1, backgroundColor: c.purple, borderWidth: 2, borderColor: c.purpleLight, paddingVertical: 12, alignItems: 'center' },
-    saveBtnText: { fontFamily: PIXEL_FONT, fontSize: 8, color: c.white },
+    saveBtnText: { fontFamily: BODY_FONT, fontSize: 13, color: c.white },
     cancelBtn: { flex: 1, backgroundColor: c.bgCardLight, borderWidth: 2, borderColor: c.border, paddingVertical: 12, alignItems: 'center' },
-    cancelBtnText: { fontFamily: PIXEL_FONT, fontSize: 8, color: c.text },
+    cancelBtnText: { fontFamily: BODY_FONT, fontSize: 13, color: c.text },
   });
 
 export const Itinerary: React.FC = () => {

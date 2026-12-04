@@ -17,7 +17,8 @@
 - Uniform **2x** sprite scale: one source pixel is always two screen pixels.
 - Body type `fontSize` 10-13; display sizes unchanged.
 - No database migration runner exists. `schema.sql` is `CREATE TABLE IF NOT EXISTS`.
-- `server/smoke.sh` must stay at **34** `ck` checks.
+- `server/smoke.sh` must not lose coverage. (As built: 37 `ck` checks — the
+  plan's arithmetic here was wrong; see the addendum.)
 - Assets reach `dist/` only via `public/`. Never `public/assets/` (reserved by Metro).
 - Existing suites must stay green: 74 unit tests, `tsc --noEmit`, `smoke.sh`.
 
@@ -113,7 +114,7 @@ Per Review Focus 5, re-point the three places using `border` as a background: `I
 
 - [ ] **Step 7: Rewrite the three palette checks in `smoke.sh`**
 
-Replace the october/purple assertions with equivalent per-account isolation coverage on `tz`, keeping the file at exactly 34 `ck` calls:
+Replace the october/purple assertions with equivalent per-account isolation coverage on `tz`, keeping the file at 34 `ck` calls (as built: 37):
 ```
 ck "A tz is set"                -> /api/settings .tz == "America/New_York"
 ck "B tz independent"           -> B unaffected by A
@@ -124,7 +125,7 @@ ck "stale palette PUT tolerated"-> PUT {"palette":"october"} returns 200
 
 Run: `node server/palette.test.mjs && npm test && npx tsc --noEmit`
 Then `docker compose up -d --build` and `BASE=http://localhost:8080 SIGNUP_CODE=localtest ./server/smoke.sh`
-Expected: palette PASS, 74 unit PASS, tsc clean, smoke **34 passed, 0 failed**.
+Expected: palette PASS, unit PASS, tsc clean, smoke all-passed.
 
 - [ ] **Step 9: Commit**
 
@@ -333,7 +334,35 @@ git commit -m "feat: place pixel art across every surface"
 - [ ] **Step 1: Clean build** — `docker compose build --no-cache`, expect exit 0.
 - [ ] **Step 2: Boot and health** — `docker compose up -d`, container reports healthy.
 - [ ] **Step 3: Suites in the runtime image** — all unit suites pass inside the container.
-- [ ] **Step 4: Smoke** — `BASE=http://localhost:8080 SIGNUP_CODE=localtest ./server/smoke.sh` → 34 passed, 0 failed.
+- [ ] **Step 4: Smoke** — `BASE=http://localhost:8080 SIGNUP_CODE=localtest ./server/smoke.sh` → all passed, 0 failed.
 - [ ] **Step 5: Types** — `npx tsc --noEmit`, real exit code, not through a pipe.
 - [ ] **Step 6: Licence audit** — confirm no Demo/non-commercial font or art reached `public/` or `dist/`; `art/source/` stays gitignored.
 - [ ] **Step 7: Commit and hand back for visual review.**
+
+---
+
+## Addendum — how the built branch differs from this plan
+
+Recorded after execution so the plan is not read as a description of the code.
+
+- **Smoke checks: 37, not 34.** The figure in this plan was arrived at by
+  arithmetic that did not add up. Coverage was kept and the number corrected.
+- **The moon sprite was dropped.** It was the only sheet not at uniform 2x pixel
+  density, and photographic beside hand-pixelled art. The procedural 8-phase
+  moon in `components/MoonPhase.tsx` is authoritative. An earlier claim in this
+  plan's lineage that the sheet encoded lunar phases was wrong: all 32 frames
+  are fully lit.
+- **`image-rendering` had to move to the root element.** Targeting `img` did
+  nothing, because react-native-web paints `<Image>` as a div with a
+  `background-image` and keeps the `<img>` only for accessibility. The rule now
+  sits on `html` and inherits.
+- **The 16x16 Tiny Foes sheets run 8 frames, not 10 or 16.** Each row is a
+  separate animation (idle / move / hit / death). At 10 the sprites played
+  their hurt frames on every loop; at 16 they animated through blank cells.
+- **Five sheets were deleted** as unused, three of which could not be traced to
+  a licensed source. See `public/sprites/CREDITS.md`.
+- **Sprites pause while the page is hidden**, and reduced-motion is now live
+  rather than read once at mount.
+- **The footer gained a lit verge.** The cat sprites are drawn for a light
+  background and sat at 1.01:1 against the page; they now stand on `tealDark`
+  at ~4:1, asserted in `server/palette.test.mjs`.

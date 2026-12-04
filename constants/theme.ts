@@ -18,56 +18,56 @@ export interface ColorScheme {
   gold: string;
 }
 
-export const PURPLE_COLORS: ColorScheme = {
-  bg: '#1a0a2e',
-  bgCard: '#2d1b4e',
-  bgCardLight: '#3d2560',
-  border: '#7c3aed',
-  borderAccent: '#a78bfa',
-  purple: '#7c3aed',
-  purpleLight: '#a78bfa',
-  purplePale: '#c4b5fd',
-  pink: '#f472b6',
-  pinkLight: '#fda4cf',
-  teal: '#4ade80',
-  tealDark: '#16a34a',
-  white: '#f0e6ff',
-  text: '#e2d4f0',
-  textMuted: '#a78bfa',
-  black: '#0a0015',
-  gold: '#fbbf24',
+/**
+ * The one palette. Mostly Boo's 16-colour set, with the near-blacks borrowed
+ * from his 64-colour ramps, which the 16-set has no true dark for.
+ *
+ * Several of these are used as BACKGROUNDS behind light text, not just as
+ * borders — see server/palette.test.mjs, which fails the build if any of them
+ * drops below WCAG AA contrast against the text drawn on it.
+ */
+export const COLORS: ColorScheme = {
+  bg:           '#24222E',
+  bgCard:       '#352B40',
+  bgCardLight:  '#4B4659',
+  border:       '#653D48',
+  borderAccent: '#CC925E',
+  purple:       '#535C89',
+  purpleLight:  '#7B99C8',
+  purplePale:   '#99D4E6',
+  pink:         '#F09884',
+  pinkLight:    '#D8B1A1',
+  teal:         '#76C379',
+  tealDark:     '#508D76',
+  white:        '#FCECD1',
+  text:         '#F0E9C9',
+  textMuted:    '#C2B5A9',
+  black:        '#16002A',
+  gold:         '#DACB80',
 };
 
-// jimison3 October palette contest — mushroom / pumpkin / dungeon
-// Top row:  #1a0f1e · #5e1820 · #8b2424 · #a63a38 · #4a4060
-//           #b85820 · #d4780c · #e8a020 · #f0c030 · #f8e870
-// Bot row:  #b8a870 · #987878 · #706888 · #484060 · #383848
-//           #5a6878 · #788898 · #90a8a0 · #b0c0a8 · #d8d0a8
-export const OCTOBER_COLORS: ColorScheme = {
-  bg: '#1a0f1e',        // deep purple-black (dungeon shadow)
-  bgCard: '#2d1420',    // dark wine
-  bgCardLight: '#4a1828', // crimson-dark
-  border: '#b85820',    // burnt sienna / mushroom cap
-  borderAccent: '#e8a020', // amber — torch glow
-  purple: '#4a4060',    // cool dungeon-purple
-  purpleLight: '#706888', // muted purple-grey
-  purplePale: '#987878',  // muted mauve
-  pink: '#8b2424',      // deep crimson
-  pinkLight: '#a63a38', // muted terracotta-red
-  teal: '#90a8a0',      // sage / dungeon moss
-  tealDark: '#5a6878',  // slate-blue stone
-  white: '#d8d0a8',     // warm parchment cream
-  text: '#b8a870',      // warm tan
-  textMuted: '#706888', // muted purple-grey
-  black: '#1a0f1e',     // same as bg
-  gold: '#f0c030',      // harvest gold / candle flame
-};
+/**
+ * Per-section card borders. Kept distinct: real wayfinding on a long scroll.
+ *
+ * These reference COLORS rather than repeating hexes. They used to be literals,
+ * and `pomodoro` was still '#BE7979' — the old pink, left behind when that slot
+ * was lightened for contrast. A palette the theme can drift away from is not a
+ * palette.
+ */
+export const SECTION_COLORS = {
+  time:     COLORS.purpleLight,
+  pomodoro: COLORS.pink,
+  schedule: COLORS.teal,
+  habits:   COLORS.gold,
+} as const;
 
-export type PaletteName = 'purple' | 'october';
-
-export const PALETTE_LABELS: Record<PaletteName, string> = {
-  purple: '✦ MYSTIC',
-  october: '🎃 OCTOBER',
-};
-
+/** Display face: title, section labels, the clock. No lowercase, no hinting. */
 export const PIXEL_FONT = 'PressStart2P_400Regular';
+
+/**
+ * Body face. Press Start 2P has no lowercase and is unreadable below ~10px,
+ * which is why every label in this app used to SHOUT at fontSize 5-7. Pixelify
+ * Sans has real lowercase and stays legible small, so body copy can be sentence
+ * case at a size you can actually read at 05:30.
+ */
+export const BODY_FONT = 'PixelifySans_400Regular';

@@ -56,9 +56,16 @@ npm test
 
 - `shared/time.test.mjs` — timezone correctness across zones, day boundaries,
   DST, midnight, and free-text time parsing
+- `shared/spriteMath.test.mjs` — sprite frame geometry, and when a sprite is
+  allowed to animate (reduced motion, hidden page, failed sheet)
 - `server/password.test.mjs` — scrypt hashing round-trip
 - `server/isolation.test.mjs` — per-user data isolation and reminder dedupe,
   run against the real `schema.sql`
+- `server/palette.test.mjs` — every palette slot exists and clears WCAG AA
+  contrast against the backgrounds it is actually drawn on
+- `server/sheets.test.mjs` — each sprite sheet's declared grid against the real
+  PNG, that no declared frame is a blank cell, and that every sheet that ships
+  is credited in `public/sprites/CREDITS.md`
 
 Plus a smoke test against a **running** instance. It creates two throwaway
 accounts, so point it at a scratch instance:
@@ -98,6 +105,27 @@ the app runs fine and the scheduler simply stays off.
 It has since grown a server, accounts, and push notifications, but the pixel
 ghosts are unchanged.
 
+## Credits
+
+The pixel art is not mine. Every sheet in `public/sprites/` comes from a freely
+licensed itch.io pack, and each one is credited to its author with a link to the
+source in [public/sprites/CREDITS.md](public/sprites/CREDITS.md):
+
+- **karsiori** — [FREE Pixel Art Lantern Pack](https://karsiori.itch.io/free-pixel-art-lantern-pack) (CC0)
+- **PidrouDays** — [The Forest Series](https://pidroudays.itch.io) animal and character packs
+- **zzfadi** — [Tiny Foes – Free Sample](https://zzfadi.itch.io/tiny-foes-free-sample)
+
+Typefaces are [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P)
+and [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans), both under
+the SIL Open Font License.
+
 ## License
 
-[MIT](LICENSE).
+[MIT](LICENSE) — **for the code**.
+
+The art is not MIT. The sprite sheets in `public/sprites/` are third-party work
+under their authors' own terms, and most of those terms ask that the art not be
+redistributed on its own. If you fork this, the code is yours to do as you like
+with; for the sprites, go to the authors' pages linked above and take them on
+the authors' terms. `public/sprites/CREDITS.md` has the detail, including how to
+strip the non-CC0 art out of version control if you would rather not carry it.

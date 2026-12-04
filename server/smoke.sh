@@ -18,6 +18,18 @@ SUFFIX=$$   # keep usernames unique across runs
 PW_A=$(head -c 18 /dev/urandom | base64 | tr -d '/+=')
 PW_B=$(head -c 18 /dev/urandom | base64 | tr -d '/+=')
 
+# Hard dependencies. `field` below shells out to node, and without it every
+# JSON assertion quietly compares an empty string: 14 false failures on a
+# healthy instance, and a false PASS for any check that expects an empty value.
+# Fail loudly instead of reporting nonsense.
+for dep in curl node; do
+  command -v "$dep" >/dev/null 2>&1 || {
+    echo "smoke.sh needs '$dep' on PATH. Run it where node is available, e.g.:" >&2
+    echo "  docker compose exec boodays sh -c 'BASE=http://localhost:8080 SIGNUP_CODE=... sh /app/server/smoke.sh'" >&2
+    exit 2
+  }
+done
+
 A_JAR=$(mktemp); B_JAR=$(mktemp)
 trap 'rm -f "$A_JAR" "$B_JAR"' EXIT
 pass=0; fail=0
@@ -53,7 +65,7 @@ echo "--- two accounts ---"
 curl -s -c $A_JAR -X POST -H 'Content-Type: application/json' \
   -d "{\"username\":\"smokeA$SUFFIX\",\"password\":\"$PW_A\",\"code\":\"$CODE\"}" $BASE/api/auth/register >/dev/null
 curl -s -c $B_JAR -X POST -H 'Content-Type: application/json' \
-  -d "{\"username\":\"smokeB$SUFFIX\",\"password\":\"$PW_B\",\"code\":\"$CODE\"}" $BASE/api/auth/register >/dev/null
+  -d "{\"username\":\"smokeB$SUFFIX\",\"password\":\"$PW_B\",\"code\":\"$CODE\",\"tz\":\"Europe/London\"}" $BASE/api/auth/register >/dev/null
 ck "A is logged in" "$(curl -s -b $A_JAR $BASE/api/auth/me | field '.user.username')" "smokeA$SUFFIX"
 ck "unknown route → 404 when authenticated" "$(code -b $A_JAR $BASE/api/nope)" "404"
 
@@ -76,9 +88,13 @@ ck "A sees 1 entry"            "$(curl -s -b $A_JAR $BASE/api/schedule | field '
 ck "B still has its own 7"     "$(curl -s -b $B_JAR $BASE/api/schedule | field '.weekday.length')" "7"
 ck "B never sees A's marker"   "$(curl -s -b $B_JAR $BASE/api/schedule | grep -c 'A-only-marker')" "0"
 
-curl -s -b $A_JAR -X PUT -H 'Content-Type: application/json' -d '{"palette":"october"}' $BASE/api/settings >/dev/null
-ck "A palette october"  "$(curl -s -b $A_JAR $BASE/api/settings | field '.palette')" "october"
-ck "B palette untouched" "$(curl -s -b $B_JAR $BASE/api/settings | field '.palette')" "purple"
+# The theme toggle is gone, but sw.js serves a cached shell: a phone that has
+# not reloaded still PUTs a palette from the old bundle. That must not 404.
+ck "A tz is set"                 "$(curl -s -b $A_JAR $BASE/api/settings | field '.tz')" "America/New_York"
+# B registers in a different zone on purpose: asserting the default would pass
+# even if the server handed B account A's settings row.
+ck "B tz is its own"             "$(curl -s -b $B_JAR $BASE/api/settings | field '.tz')" "Europe/London"
+ck "stale palette PUT tolerated" "$(code -b $A_JAR -X PUT -H 'Content-Type: application/json' -d '{"palette":"october"}' $BASE/api/settings)" "200"
 
 echo "--- push registration ---"
 ck "vapid key served"   "$(curl -s -b $A_JAR $BASE/api/push/key | field '.key.length')" "87"
@@ -104,6 +120,11 @@ ck "manifest is standalone"   "$(curl -s $BASE/manifest.json | field '.display')
 ck "sw.js no-cache"           "$(curl -sI $BASE/sw.js | grep -ci 'cache-control: no-cache')" "1"
 ck "icon-192 → 200"           "$(code $BASE/icon-192.png)" "200"
 ck "SPA fallback → 200"       "$(code $BASE/some/deep/route)" "200"
+# A missing asset must 404, not fall through to the SPA shell. Otherwise a
+# stale cached client asking for its old bundle gets HTML with a 200 and tries
+# to execute it as JavaScript, which fails silently and is maddening to debug.
+ck "missing bundle → 404"     "$(code $BASE/_expo/static/js/web/index-GONE.js)" "404"
+ck "missing png → 404"        "$(code $BASE/sprites/nope.png)" "404"
 
 echo
 echo "$pass passed, $fail failed"
