@@ -6,12 +6,19 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
 
-    # Expo SDK packages are a coordinated family: `expo`, the `expo-*` modules
-    # and `react-native` are released together and pinned to one SDK version.
-    # Bumping any of them alone produces a lockfile that `npm ci` rejects, which
-    # is exactly how SDK 58 landed against SDK 56 packages and broke main.
-    # Group them so they can only ever move as a set, and ignore majors so an
-    # SDK migration stays a deliberate, hand-verified piece of work.
+    # ── Version families that must move together ───────────────────────────
+    #
+    # Everything here is pinned to an EXACT version in package.json, which is
+    # the tell: these are not ours to choose. Expo SDK 56 dictates the whole
+    # set, and a lockfile where one member has moved is a lockfile `npm ci`
+    # rejects. That is how SDK 58 landed against SDK 56 packages and broke
+    # main, and it is why they are grouped rather than ignored — a coordinated
+    # bump is fine, a solo one is not.
+    #
+    # react/react-dom are in here for the same reason, and for one of their
+    # own: React refuses to run when react and react-dom disagree. Dependabot
+    # had already split them across two PRs — react in one, react-dom in
+    # another — so merging either alone would have produced exactly that.
     groups:
       expo-sdk:
         patterns:
@@ -19,19 +26,40 @@ updates:
           - "expo-*"
           - "@expo/*"
           - "@expo-google-fonts/*"
+          - "react"
+          - "react-dom"
+          - "@types/react"
           - "react-native"
           - "react-native-*"
+          - "@react-native-async-storage/*"
+
     ignore:
+      # Majors across the SDK family are an SDK migration: deliberate,
+      # hand-verified work, never an overnight PR.
       - dependency-name: "expo"
         update-types: ["version-update:semver-major"]
       - dependency-name: "expo-*"
         update-types: ["version-update:semver-major"]
       - dependency-name: "@expo/*"
         update-types: ["version-update:semver-major"]
+
+      # These are pinned exactly by the SDK, so even a minor is a mismatch.
       - dependency-name: "react-native"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
-      # React must match the react-native/Expo pairing.
       - dependency-name: "react"
-        update-types: ["version-update:semver-major"]
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # Named, not matched by "react-native-*": that pattern would also catch
+      # react-native-web, which is on a caret range and IS ours to move.
+      - dependency-name: "react-native-svg"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # Scoped name, so the "react-native-*" pattern above does NOT match it.
+      # SDK 56 expects async-storage 2.x; Dependabot proposed 3.1.1.
+      - dependency-name: "@react-native-async-storage/*"
+        update-types: ["version-update:semver-major"]
+
+      # TypeScript 7 is the native rewrite. A compiler major is a deliberate
+      # upgrade, not something to wake up to.
+      - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
