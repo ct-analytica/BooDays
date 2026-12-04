@@ -29,8 +29,12 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 make g++ \
  && rm -rf /var/lib/apt/lists/*
 
-COPY server/package.json ./
-RUN npm install --omit=dev --no-audit --no-fund
+# `npm ci` against a committed lockfile, matching the client stage above.
+# `npm install` re-resolved the carets on every build, so two images built from
+# the same commit could ship different server dependency trees — on the code
+# that actually faces the network.
+COPY server/package.json server/package-lock.json ./
+RUN npm ci --omit=dev --no-audit --no-fund
 
 # ─── stage 3: runtime ────────────────────────────────────────────────────────
 FROM node:22-slim AS runtime

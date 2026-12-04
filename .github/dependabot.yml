@@ -1,5 +1,23 @@
 version: 2
 updates:
+  # ── The server's runtime dependencies ─────────────────────────────────────
+  #
+  # Listed FIRST because this is the one that matters. These three packages are
+  # the only ones that actually run on the server; everything in the root
+  # manifest is build-time tooling that never leaves the builder stage.
+  #
+  # This directory was previously unwatched, which had the priorities exactly
+  # backwards: a week of PRs about Expo tooling that never ships, and silence
+  # about the Express server facing the network. No grouping or ignores here —
+  # these are ordinary libraries on caret ranges, and their updates are the
+  # ones worth taking.
+  - package-ecosystem: npm
+    directory: "/server"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  # ── Build-time tooling ────────────────────────────────────────────────────
   - package-ecosystem: npm
     directory: "/"
     schedule:
