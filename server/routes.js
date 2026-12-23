@@ -6,6 +6,12 @@ import {
   setHabits,
   getRecords,
   putRecord,
+  getCalendar,
+  countOtherEvents,
+  putEvent,
+  deleteEvent,
+  putSticker,
+  deleteSticker,
 } from './db.js';
 import { requireAuth } from './auth.js';
 import {
@@ -17,9 +23,12 @@ import {
   sendToUser,
 } from './push.js';
 import { normalizeHHMM, localDate } from '../shared/time.js';
+import { isValidDate, REMIND_OPTIONS } from '../shared/calendar.js';
+import { getSticker } from '../shared/stickers.js';
 
 const MAX_ENTRIES = 100;
 const MAX_HABITS = 100;
+const MAX_EVENTS = 5000;
 const MAX_LABEL = 80;
 
 /** Validates and canonicalises an Entry[] coming from the client. */
@@ -68,6 +77,28 @@ const cleanRecord = (raw) => {
     selectedIds: ids(raw?.selectedIds),
     completedIds: ids(raw?.completedIds),
   };
+};
+
+/** Validates one calendar event. The id comes from the URL, not the body. */
+const cleanEvent = (id, raw) => {
+  if (!/^[\w-]{1,64}$/.test(id)) throw new Error('invalid event id');
+  if (!isValidDate(raw?.date)) throw new Error(`"${raw?.date}" is not a valid YYYY-MM-DD date`);
+
+  const title = String(raw?.title ?? '').trim();
+  if (!title) throw new Error('missing title');
+
+  let time = null;
+  if (raw?.time !== null && raw?.time !== undefined && raw?.time !== '') {
+    time = normalizeHHMM(raw.time);
+    if (!time) throw new Error(`"${raw.time}" is not a valid HH:MM time`);
+  }
+
+  const remind = raw?.remind ?? null;
+  if (remind !== null && !REMIND_OPTIONS.includes(remind)) {
+    throw new Error(`remind must be null or one of ${REMIND_OPTIONS.join(', ')}`);
+  }
+
+  return { id, date: raw.date, time, title: title.slice(0, MAX_LABEL), remind };
 };
 
 export const router = Router();
@@ -119,6 +150,47 @@ router.put('/records', (req, res) => {
     return res.status(400).json({ error: err.message });
   }
   res.json({ records: getRecords(req.user.id) });
+});
+
+// ─── calendar ────────────────────────────────────────────────────────────────
+
+router.get('/calendar', (req, res) => {
+  res.json(getCalendar(req.user.id));
+});
+
+router.put('/calendar/events/:id', (req, res) => {
+  let event;
+  try {
+    event = cleanEvent(req.params.id, req.body?.event);
+  } catch (err) {
+    return res.status(400).json({ error: err.message });
+  }
+  if (countOtherEvents(req.user.id, event.id) >= MAX_EVENTS) {
+    return res.status(400).json({ error: `too many events (max ${MAX_EVENTS})` });
+  }
+  putEvent(req.user.id, event);
+  res.json({ event });
+});
+
+router.delete('/calendar/events/:id', (req, res) => {
+  deleteEvent(req.user.id, req.params.id);
+  res.json({ ok: true });
+});
+
+/** Sets the day's sticker. `sticker: null` peels it off. */
+router.put('/calendar/stickers/:date', (req, res) => {
+  const { date } = req.params;
+  const sticker = req.body?.sticker;
+  if (!isValidDate(date)) return res.status(400).json({ error: 'date must be YYYY-MM-DD' });
+
+  if (sticker === null) {
+    deleteSticker(req.user.id, date);
+  } else if (typeof sticker === 'string' && getSticker(sticker)) {
+    putSticker(req.user.id, date, sticker);
+  } else {
+    return res.status(400).json({ error: 'unknown sticker' });
+  }
+  res.json({ date, sticker });
 });
 
 // ─── settings ────────────────────────────────────────────────────────────────

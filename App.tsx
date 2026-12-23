@@ -7,12 +7,14 @@ import { PixelifySans_400Regular } from '@expo-google-fonts/pixelify-sans';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { ScheduleProvider } from './context/ScheduleContext';
+import { CalendarProvider } from './context/CalendarContext';
 import { HabitProvider } from './context/HabitContext';
 import { COLORS, ColorScheme, PIXEL_FONT, BODY_FONT, SECTION_COLORS } from './constants/theme';
 
 import { Clock }         from './components/Clock';
 import { PomodoroTimer } from './components/PomodoroTimer';
 import { Itinerary }     from './components/Itinerary';
+import { Calendar }      from './components/Calendar';
 import { HabitTracker }  from './components/HabitTracker';
 import { UpNext }        from './components/UpNext';
 import { DayProgress }   from './components/DayProgress';
@@ -67,6 +69,8 @@ const createStyles = (c: ColorScheme) =>
     infoRight: { flex: 1 },
     // section cards
     card:         { backgroundColor: c.bgCard, borderWidth: 3, padding: 16 },
+    // Seven columns need every pixel a phone has, so this card pads less.
+    calendarCard: { paddingHorizontal: 8 },
     sectionLabel: { fontFamily: PIXEL_FONT, fontSize: 7, color: c.textMuted, letterSpacing: 3, textAlign: 'center', marginBottom: 4 },
     /**
      * Footer. The band is not decoration: the cat sprites are near-black forest
@@ -163,6 +167,13 @@ const Inner: React.FC = () => {
 
         <PixelDivider color={colors.border} />
 
+        {/* ── Calendar ── */}
+        <View style={[styles.card, styles.calendarCard, { borderColor: SECTION_COLORS.calendar }]}>
+          <Calendar />
+        </View>
+
+        <PixelDivider color={colors.border} />
+
         {/* ── Habit tracker ── */}
         <View style={[styles.card, { borderColor: SECTION_COLORS.habits }]}>
           <HabitTracker />
@@ -194,9 +205,11 @@ const Gate: React.FC = () => {
 
   return (
     <ScheduleProvider>
-      <HabitProvider>
-        <Inner />
-      </HabitProvider>
+      <CalendarProvider>
+        <HabitProvider>
+          <Inner />
+        </HabitProvider>
+      </CalendarProvider>
     </ScheduleProvider>
   );
 };

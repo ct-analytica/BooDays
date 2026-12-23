@@ -1,7 +1,8 @@
-import { db, getSchedule } from './db.js';
+import { db, getSchedule, getEventsWithReminders } from './db.js';
 import { listUsers, purgeExpiredSessions } from './auth.js';
 import { sendToUser, pushConfigured } from './push.js';
 import { localDate, localHHMM, normalizeHHMM } from '../shared/time.js';
+import { addDays, reminderMoment, reminderText, MAX_REMIND_DAYS } from '../shared/calendar.js';
 
 const q = {
   markFired: db.prepare(
@@ -11,8 +12,24 @@ const q = {
 };
 
 /**
- * One pass over every user's schedule. Exported so a test can drive it directly
- * instead of waiting for a real minute boundary.
+ * Sends one reminder, at most once. INSERT OR IGNORE returns 0 changes if this
+ * slot was already claimed, so a tick that overruns a minute or a container
+ * restart mid-send can never double-send.
+ */
+const dispatch = async (user, { firedId, date, time, body, tag }) => {
+  if (q.markFired.run(user.id, firedId, date, time).changes === 0) return false;
+
+  const result = await sendToUser(user.id, { title: '👻 BOO DAYS', body, tag });
+  console.log(
+    `[scheduler] ${user.username} ${time} "${body}" → ` +
+      `sent=${result.sent} failed=${result.failed} pruned=${result.pruned}`
+  );
+  return true;
+};
+
+/**
+ * One pass over every user's schedule and calendar. Exported so a test can drive
+ * it directly instead of waiting for a real minute boundary.
  */
 export const runTick = async (now = new Date()) => {
   let dispatched = 0;
@@ -36,22 +53,33 @@ export const runTick = async (now = new Date()) => {
       const time = normalizeHHMM(entry.time);
       if (time !== hhmm) continue;
 
-      // Claim the slot before sending. INSERT OR IGNORE returns 0 changes if this
-      // entry already fired, which makes delivery at-most-once even if a tick
-      // overruns a minute or the container restarts mid-send.
-      const claim = q.markFired.run(user.id, entry.id, today.date, time);
-      if (claim.changes === 0) continue;
-
-      const result = await sendToUser(user.id, {
-        title: '👻 BOO DAYS',
+      const sent = await dispatch(user, {
+        firedId: entry.id,
+        date: today.date,
+        time,
         body: `${entry.time} — ${entry.label}`,
         tag: `entry-${entry.id}-${today.date}`,
       });
-      dispatched += 1;
-      console.log(
-        `[scheduler] ${user.username} ${time} "${entry.label}" → ` +
-          `sent=${result.sent} failed=${result.failed} pruned=${result.pruned}`
-      );
+      if (sent) dispatched += 1;
+    }
+
+    // Calendar events. The range covers the longest lead time on offer, so an
+    // event with a "1 week before" reminder is already in view a week ahead.
+    const events = getEventsWithReminders(user.id, today.date, addDays(today.date, MAX_REMIND_DAYS));
+
+    for (const event of events) {
+      const due = reminderMoment(event);
+      if (due.date !== today.date || due.time !== hhmm) continue;
+
+      const sent = await dispatch(user, {
+        // Prefixed so an event can never share a slot with a schedule entry.
+        firedId: `event:${event.id}`,
+        date: today.date,
+        time: hhmm,
+        body: reminderText(event, today.date),
+        tag: `event-${event.id}-${today.date}`,
+      });
+      if (sent) dispatched += 1;
     }
   }
 

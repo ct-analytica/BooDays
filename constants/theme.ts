@@ -58,6 +58,7 @@ export const SECTION_COLORS = {
   time:     COLORS.purpleLight,
   pomodoro: COLORS.pink,
   schedule: COLORS.teal,
+  calendar: COLORS.purplePale,
   habits:   COLORS.gold,
 } as const;
 
