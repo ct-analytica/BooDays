@@ -72,6 +72,9 @@ ge('gold      on bgCard', contrast(COLORS.gold, COLORS.bgCard), 4.5);
 ge('teal      on bgCard', contrast(COLORS.teal, COLORS.bgCard), 4.5);
 ge('textMuted on bgCard', contrast(COLORS.textMuted, COLORS.bgCard), 4.5);
 ge('pinkLight on bgCard', contrast(COLORS.pinkLight, COLORS.bgCard), 4.5);
+// The calendar: its title and arrows, and a selected day.
+ge('purplePale on bgCard (calendar title)', contrast(COLORS.purplePale, COLORS.bgCard), 4.5);
+ge('text      on bgCardLight (selected day)', contrast(COLORS.text, COLORS.bgCardLight), 4.5);
 // pinkLight is used as a BUTTON FILL with text on it (pomodoro PAUSE).
 ge('black     on pinkLight (pause label)', contrast(COLORS.black, COLORS.pinkLight), 4.5);
 

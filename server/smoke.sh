@@ -96,6 +96,26 @@ ck "A tz is set"                 "$(curl -s -b $A_JAR $BASE/api/settings | field
 ck "B tz is its own"             "$(curl -s -b $B_JAR $BASE/api/settings | field '.tz')" "Europe/London"
 ck "stale palette PUT tolerated" "$(code -b $A_JAR -X PUT -H 'Content-Type: application/json' -d '{"palette":"october"}' $BASE/api/settings)" "200"
 
+echo "--- calendar ---"
+put() { local jar=$1 path=$2 data=$3; shift 3; curl -s -b $jar -X PUT -H 'Content-Type: application/json' -d "$data" "$@" $BASE/api/calendar/$path; }
+status() { put "$@" -o /dev/null -w '%{http_code}'; }
+ck "calendar → 401 when anonymous" "$(code $BASE/api/calendar)" "401"
+ck "starts empty"            "$(curl -s -b $A_JAR $BASE/api/calendar | field '.events.length')" "0"
+ck "saves an event, 7:30 → 07:30" "$(put $A_JAR events/e1 '{"event":{"date":"2027-02-01","time":"7:30","title":"A-only-event","remind":60}}' | field '.event.time')" "07:30"
+ck "same id edits in place"  "$(status $A_JAR events/e1 '{"event":{"date":"2027-02-02","time":null,"title":"A-only-event","remind":null}}')" "200"
+ck "still one event"         "$(curl -s -b $A_JAR $BASE/api/calendar | field '.events.length')" "1"
+ck "the edit stuck"          "$(curl -s -b $A_JAR $BASE/api/calendar | field '.events[0].date')" "2027-02-02"
+ck "rejects Feb 30"          "$(status $A_JAR events/e2 '{"event":{"date":"2027-02-30","title":"x"}}')" "400"
+ck "rejects 99:99"           "$(status $A_JAR events/e2 '{"event":{"date":"2027-02-01","time":"99:99","title":"x"}}')" "400"
+ck "rejects an odd reminder" "$(status $A_JAR events/e2 '{"event":{"date":"2027-02-01","title":"x","remind":7}}')" "400"
+ck "sticks a sticker"        "$(status $A_JAR stickers/2027-02-01 '{"sticker":"candle"}')" "200"
+ck "rejects unknown sticker" "$(status $A_JAR stickers/2027-02-01 '{"sticker":"nope"}')" "400"
+ck "sticker is there"        "$(curl -s -b $A_JAR $BASE/api/calendar | field '.stickers["2027-02-01"]')" "candle"
+ck "B sees no events"        "$(curl -s -b $B_JAR $BASE/api/calendar | field '.events.length')" "0"
+ck "B cannot delete A's"     "$(curl -s -o /dev/null -b $B_JAR -X DELETE $BASE/api/calendar/events/e1; curl -s -b $A_JAR $BASE/api/calendar | field '.events.length')" "1"
+ck "peels the sticker off"   "$(status $A_JAR stickers/2027-02-01 '{"sticker":null}'; curl -s -b $A_JAR $BASE/api/calendar | field '.stickers["2027-02-01"]')" "200undefined"
+ck "A deletes its event"     "$(curl -s -o /dev/null -b $A_JAR -X DELETE $BASE/api/calendar/events/e1; curl -s -b $A_JAR $BASE/api/calendar | field '.events.length')" "0"
+
 echo "--- push registration ---"
 ck "vapid key served"   "$(curl -s -b $A_JAR $BASE/api/push/key | field '.key.length')" "87"
 ck "test w/ 0 devices → 409" "$(code -b $A_JAR -X POST $BASE/api/push/test)" "409"

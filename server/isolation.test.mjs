@@ -137,6 +137,28 @@ eq('same entry fires again tomorrow',
 eq("another user's identical entry id is unaffected",
   markFired.run(kin, '1', '2026-11-16', '05:30').changes, 1);
 
+// ─── calendar ────────────────────────────────────────────────────────────────
+
+const insEvent = db.prepare(
+  'INSERT INTO calendar_events (user_id, id, date, time, title, remind) VALUES (?,?,?,?,?,?)'
+);
+const selEvents = db.prepare('SELECT title FROM calendar_events WHERE user_id = ?');
+const insSticker = db.prepare('INSERT INTO calendar_stickers (user_id, date, sticker) VALUES (?,?,?)');
+const selStickers = db.prepare('SELECT sticker FROM calendar_stickers WHERE user_id = ? AND date = ?');
+
+insEvent.run(boo, 'e1', '2027-02-01', null, 'candle making', null);
+insEvent.run(kin, 'e1', '2027-02-01', '15:00', 'dentist', 60);
+insSticker.run(boo, '2027-02-01', 'candle');
+insSticker.run(kin, '2027-02-01', 'star');
+
+console.log('\ncalendar events and stickers are scoped per user');
+eq("boo's events", selEvents.all(boo).map((e) => e.title), ['candle making']);
+eq("family's events, same id", selEvents.all(kin).map((e) => e.title), ['dentist']);
+eq("family's sticker on the same day", selStickers.get(kin, '2027-02-01').sticker, 'star');
+eq('one sticker per day', (() => {
+  try { insSticker.run(boo, '2027-02-01', 'moon'); return 'inserted'; } catch { return 'rejected'; }
+})(), 'rejected');
+
 // ─── cascade ─────────────────────────────────────────────────────────────────
 
 console.log('\ndeleting an account removes only its own data');
@@ -144,6 +166,9 @@ db.prepare('DELETE FROM users WHERE id = ?').run(boo);
 eq('boo entries gone', db.prepare('SELECT COUNT(*) AS n FROM entries WHERE user_id = ?').get(boo).n, 0);
 eq('boo habits gone', countSubs.get(boo).n, 0);
 eq('boo fired rows gone', db.prepare('SELECT COUNT(*) AS n FROM fired WHERE user_id = ?').get(boo).n, 0);
+eq('boo events gone', selEvents.all(boo).length, 0);
+eq('boo stickers gone', selStickers.all(boo, '2027-02-01').length, 0);
+eq('family events survive', selEvents.all(kin).length, 1);
 eq('family entries survive', selEntries.all(kin, 'weekday').length, 1);
 eq('family habits survive', selHabits.all(kin).length, 1);
 eq('family subscriptions survive', countSubs.get(kin).n, 2);

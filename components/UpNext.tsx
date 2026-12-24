@@ -2,13 +2,25 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { useSchedule } from '../context/ScheduleContext';
+import { useCalendar } from '../context/CalendarContext';
+import { CalendarEvent } from '../types';
 import { ColorScheme, PIXEL_FONT, BODY_FONT } from '../constants/theme';
-import { getMinutesOfDay, normalizeHHMM } from '../utils/dateUtils';
+import { getMinutesOfDay, getToday, normalizeHHMM } from '../utils/dateUtils';
 import { useTz } from '../context/AuthContext';
 
-const getUpNext = (entries: { time: string; label: string }[], tz: string) => {
+const getUpNext = (
+  entries: { time: string; label: string }[],
+  events: CalendarEvent[],
+  tz: string
+) => {
   const nowMins = getMinutesOfDay(tz);
-  const sorted = entries
+  const today = getToday(tz);
+  // Today's calendar events count too, or this would say "all done" with a
+  // dentist appointment still to come. All-day events have no time to count to.
+  const dated = events.flatMap(e =>
+    e.date === today && e.time ? [{ time: e.time, label: e.title }] : []
+  );
+  const sorted = [...entries, ...dated]
     .map(e => {
       // Times are canonicalised server-side on save, but normalise defensively
       // so a stray '7:30' sorts correctly rather than silently becoming NaN.
@@ -55,15 +67,16 @@ const createStyles = (c: ColorScheme) =>
 export const UpNext: React.FC = () => {
   const { colors } = useTheme();
   const { todayEntries } = useSchedule();
+  const { events } = useCalendar();
   const tz = useTz();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const [info, setInfo] = useState(() => getUpNext(todayEntries, tz));
+  const [info, setInfo] = useState(() => getUpNext(todayEntries, events, tz));
 
   useEffect(() => {
-    setInfo(getUpNext(todayEntries, tz));
-    const id = setInterval(() => setInfo(getUpNext(todayEntries, tz)), 30_000);
+    setInfo(getUpNext(todayEntries, events, tz));
+    const id = setInterval(() => setInfo(getUpNext(todayEntries, events, tz)), 30_000);
     return () => clearInterval(id);
-  }, [todayEntries, tz]);
+  }, [todayEntries, events, tz]);
 
   if (!info) {
     return <Text style={styles.done}>✦ ALL DONE FOR TODAY ✦</Text>;

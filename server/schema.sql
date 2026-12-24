@@ -75,3 +75,25 @@ CREATE TABLE IF NOT EXISTS fired (
   time     TEXT NOT NULL,
   PRIMARY KEY (user_id, entry_id, date, time)
 );
+
+-- Dated calendar events, as opposed to `entries`, which repeat every day.
+-- `time` is NULL for an all-day event. `remind` is minutes before the event,
+-- or NULL for no reminder.
+CREATE TABLE IF NOT EXISTS calendar_events (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  id      TEXT NOT NULL,
+  date    TEXT NOT NULL,
+  time    TEXT,
+  title   TEXT NOT NULL,
+  remind  INTEGER,
+  PRIMARY KEY (user_id, id)
+);
+CREATE INDEX IF NOT EXISTS idx_calendar_date ON calendar_events(user_id, date);
+
+-- One sticker per day. `sticker` is an id from shared/stickers.js.
+CREATE TABLE IF NOT EXISTS calendar_stickers (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  date    TEXT NOT NULL,
+  sticker TEXT NOT NULL,
+  PRIMARY KEY (user_id, date)
+);

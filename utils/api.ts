@@ -6,7 +6,7 @@
  * which AuthContext turns into a bounce back to the login screen.
  */
 
-import { Entry, Habit, DailyRecord } from '../types';
+import { Entry, Habit, DailyRecord, CalendarEvent, StickerMap } from '../types';
 
 export class ApiError extends Error {
   status: number;
@@ -70,6 +70,11 @@ export interface SchedulePayload {
   weekend: Entry[];
 }
 
+export interface CalendarPayload {
+  events: CalendarEvent[];
+  stickers: StickerMap;
+}
+
 // ─── auth ────────────────────────────────────────────────────────────────────
 
 export const api = {
@@ -109,6 +114,24 @@ export const api = {
     request<{ records: DailyRecord[] }>('/records', {
       method: 'PUT',
       body: body({ record }),
+    }),
+
+  getCalendar: () => request<CalendarPayload>('/calendar'),
+
+  putEvent: (event: CalendarEvent) =>
+    request<{ event: CalendarEvent }>(`/calendar/events/${encodeURIComponent(event.id)}`, {
+      method: 'PUT',
+      body: body({ event }),
+    }),
+
+  deleteEvent: (id: string) =>
+    request<{ ok: true }>(`/calendar/events/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+  /** `null` removes the day's sticker. */
+  putSticker: (date: string, sticker: string | null) =>
+    request<{ date: string; sticker: string | null }>(`/calendar/stickers/${date}`, {
+      method: 'PUT',
+      body: body({ sticker }),
     }),
 
   // ─── push ──────────────────────────────────────────────────────────────────

@@ -73,6 +73,32 @@ const q = {
     'SELECT date, selected_ids, completed_ids FROM habit_records WHERE user_id = ? ORDER BY date DESC LIMIT ?'
   ),
 
+  selectEvents: db.prepare(
+    'SELECT id, date, time, title, remind FROM calendar_events WHERE user_id = ? ORDER BY date, time, title'
+  ),
+  selectEventsWithReminders: db.prepare(`
+    SELECT id, date, time, title, remind FROM calendar_events
+    WHERE user_id = ? AND date BETWEEN ? AND ? AND remind IS NOT NULL
+  `),
+  countOtherEvents: db.prepare(
+    'SELECT COUNT(*) AS n FROM calendar_events WHERE user_id = ? AND id <> ?'
+  ),
+  upsertEvent: db.prepare(`
+    INSERT INTO calendar_events (user_id, id, date, time, title, remind)
+    VALUES (?, ?, ?, ?, ?, ?)
+    ON CONFLICT (user_id, id) DO UPDATE SET
+      date = excluded.date, time = excluded.time,
+      title = excluded.title, remind = excluded.remind
+  `),
+  deleteEvent: db.prepare('DELETE FROM calendar_events WHERE user_id = ? AND id = ?'),
+
+  selectStickers: db.prepare('SELECT date, sticker FROM calendar_stickers WHERE user_id = ?'),
+  upsertSticker: db.prepare(`
+    INSERT INTO calendar_stickers (user_id, date, sticker) VALUES (?, ?, ?)
+    ON CONFLICT (user_id, date) DO UPDATE SET sticker = excluded.sticker
+  `),
+  deleteSticker: db.prepare('DELETE FROM calendar_stickers WHERE user_id = ? AND date = ?'),
+
   // `palette` is vestigial (see schema.sql) but still NOT NULL on existing
   // databases, so inserts must still supply it. Nothing reads it.
   upsertSettings: db.prepare(`
@@ -134,3 +160,30 @@ export const putRecord = (userId, record) =>
     JSON.stringify(record.completedIds ?? [])
   );
 
+// ─── calendar ────────────────────────────────────────────────────────────────
+
+export const getCalendar = (userId) => ({
+  events: q.selectEvents.all(userId),
+  stickers: Object.fromEntries(q.selectStickers.all(userId).map((r) => [r.date, r.sticker])),
+});
+
+/** Events in an inclusive date range that have a reminder set. */
+export const getEventsWithReminders = (userId, from, to) =>
+  q.selectEventsWithReminders.all(userId, from, to);
+
+/** How many events the user has, not counting `id`, so an edit never hits the cap. */
+export const countOtherEvents = (userId, id) => q.countOtherEvents.get(userId, id).n;
+
+/**
+ * Events and stickers are saved one at a time, unlike the schedule. A calendar
+ * is edited from several devices, and replacing it wholesale would let a stale
+ * phone wipe out something added on the laptop.
+ */
+export const putEvent = (userId, e) =>
+  q.upsertEvent.run(userId, e.id, e.date, e.time, e.title, e.remind);
+
+export const deleteEvent = (userId, id) => q.deleteEvent.run(userId, id);
+
+export const putSticker = (userId, date, sticker) => q.upsertSticker.run(userId, date, sticker);
+
+export const deleteSticker = (userId, date) => q.deleteSticker.run(userId, date);
